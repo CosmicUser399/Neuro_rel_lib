@@ -1,0 +1,39 @@
+# Секреты. Пример без значений — .env.example.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+credentials.json
+secrets/
+
+# Корпус и производные данные вне git (S005 §19, R26):
+# data/raw, extracted, structured, objects, indexes.
+data/
+
+# Ноутбуки с выводами и тексты корпуса в sources/.
+# Обсуждения S001–S008 остаются в репозитории.
+sources/*.ipynb
+sources/*.pdf
+sources/*.txt
+sources/*.md
+!sources/Обсуждение проекта - *.md
+.ipynb_checkpoints/
+
+# Локальный каталог Qdrant, если его примонтируют с хоста.
+qdrant_storage/
+
+# Python и инструменты.
+.venv/
+__pycache__/
+*.py[cod]
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+dist/
+build/
+*.egg-info/
