@@ -9,8 +9,8 @@
 credentials.json
 secrets/
 
-# Корпус и производные данные вне git (S005 §19, R26):
-# data/raw, extracted, structured, objects, indexes.
+# Корпус вне git (S005 §19, R26):
+# data/documents/<документ>/versions/<год>/...
 data/
 
 # Ноутбуки с выводами и тексты корпуса в sources/.

@@ -14,11 +14,11 @@ from neuro_reliability.logging_config import configure_logging
 _ROOT = Path(__file__).resolve().parents[2]
 _LAW = "116-ФЗ - 2026 - О промышленной безопасности ОПО"
 _IGNORED = (
-    "data/raw/original.pdf",
-    "data/extracted/document.md",
-    "data/structured/elements.json",
-    "data/objects/table.json",
-    "data/indexes/manifest.json",
+    f"data/documents/116-FZ/versions/2026/raw/{_LAW}.pdf",
+    f"data/documents/116-FZ/versions/2026/extracted/{_LAW}.md",
+    f"data/documents/116-FZ/versions/2026/extracted/{_LAW}.txt",
+    "data/documents/116-FZ/versions/2026/objects/tables/Таблица 1.html",
+    "data/documents/PB-NGPP/versions/2016/raw/doc.pdf",
     ".env",
     "secrets/openai.key",
     "credentials.json",

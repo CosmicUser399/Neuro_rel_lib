@@ -1,8 +1,8 @@
 # Словарь данных UNDM
 
-Каждая таблица описывает JSON-объект. Типы: ID — непрозрачная непустая строка, Ref<T> — ID записи типа T, Str — непустая строка, Int — целое JSON, Num — конечное число, Instant — RFC 3339 в UTC с суффиксом Z, URI — абсолютный URI, Language — языковая метка, Enum — перечисление из ограничения. [] в типе означает массив. «—» означает отсутствие default. Неуказанные поля запрещены. Литералы в примерах показаны компактно, строки в JSON требуют кавычек. Примеры отдельных полей независимы. D1, V1, A1 и подобные значения иллюстрируют ID; S1 и F1 внутри массивов обозначают вложенные объекты соответствующих таблиц, а не строковые ссылки.
+Каждая таблица описывает JSON-объект. Типы: ID — непрозрачная непустая строка, Ref<T> — ID записи типа T, Str — непустая строка, Int — целое JSON, Num — конечное число, Bool — JSON true или false, Instant — RFC 3339 в UTC с суффиксом Z, URI — абсолютный URI, Language — языковая метка, Enum — перечисление из ограничения. [] в типе означает массив. «—» означает отсутствие default. Неуказанные поля запрещены. Литералы в примерах показаны компактно, строки в JSON требуют кавычек. Примеры отдельных полей независимы. D1, V1, A1 и подобные значения иллюстрируют ID; S1 и F1 внутри массивов обозначают вложенные объекты соответствующих таблиц, а не строковые ссылки.
 
-Document, DocumentVersion, DocumentMetadata, SourceArtifact, SourceLocation и Organization — записи. PartialDate, LocalizedText, ClassificationCode, OrganizationRole, StatusAssertion, FieldEvidence и Selector — вложенные значения. VersionArtifact — запись связи. ExtractionRun и ParsingRun — минимальные записи сквозной прослеживаемости.
+Document, DocumentVersion, DocumentMetadata, SourceArtifact, SourceLocation и Organization — записи. PartialDate, LocalizedText, ClassificationCode, OrganizationRole, StatusAssertion, FieldEvidence и Selector — вложенные значения. VersionArtifact — запись связи. ExtractionRun и ParsingRun — минимальные записи сквозной прослеживаемости. SnapshotManifest, CorpusSnapshot и AccessGrant — записи публикации и допуска. TextSegment вложен в StructuralElement. Сущности прикладных слоёв запроса и чатов в пакет UNDM не входят.
 
 ## Document
 
@@ -55,6 +55,7 @@ Document, DocumentVersion, DocumentMetadata, SourceArtifact, SourceLocation и O
 |---|---|---|---|---|---|
 | `artifact_id` | `ID` | Да | — | Характеризует конкретную регистрацию и происхождение | `A1` |
 | `kind` | `Enum` | Да | — | original или extraction_output | `original` |
+| `derivation_role` | `Enum` | Условно | — | Отсутствует у original. У extraction_output обязательна: primary (вход парсера) или cross_check (сверка текста и чисел). У опубликованной редакции ровно один primary | `primary` |
 | `format` | `Enum` | Да | — | pdf, md, txt, html, xlsx, image, other | `pdf` |
 | `media_type` | `Str` | Да | — | MIME без параметров | `application/pdf` |
 | `storage_key` | `Str` | Да | — | Переносимый относительный ключ; без выхода из корня | `blobs/a1.pdf` |
@@ -151,7 +152,7 @@ Document, DocumentVersion, DocumentMetadata, SourceArtifact, SourceLocation и O
 |---|---|---|---|---|---|
 | `extraction_run_id` | `ID` | Да | — | Уникальный идентификатор выполнения | `E1` |
 | `input_artifact_id` | `Ref<SourceArtifact>` | Да | — | Ровно один original | `A1` |
-| `extractor` | `Str` | Да | — | Имя инструмента; для согласованного потока LlamaParse | `LlamaParse` |
+| `extractor` | `Str` | Да | — | Имя объявленного конвертера. LlamaParse — один из допустимых инструментов, не единственный | `LlamaParse` |
 | `extractor_version` | `Str` | Да | — | Идентификатор версии/режима; unknown при отсутствии сведений провайдера | `synthetic-build` |
 | `configuration_sha256` | `Str` | Да | — | SHA-256 точных сохранённых байтов снимка настроек без секретов | `ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad` |
 | `completed_at` | `Instant` | Да | — | UTC; успешное завершение с зарегистрированным выводом | `2026-12-08T09:01:00Z` |
@@ -196,6 +197,20 @@ Document, DocumentVersion, DocumentMetadata, SourceArtifact, SourceLocation и O
 | D | Annotation, DocumentReference, DocumentAmendment | AmendmentOperation |
 | E | ParserProfile, ParsingRun, ValidationReport, RetrievalChunk | ValidationIssue, IndexManifest, EmbeddingConfiguration, RetrievalConfiguration, RetrievalHit, RetrievalTrace, GraphProjection |
 
+Буквы комплекта сохраняются: проверки B01–E07 и ADR 0006 ссылаются на них. S006 §13 и S008 §3 группируют те же сущности иначе. При чтении диалогов «блок C» означает ссылки и изменения.
+
+| Сущности | Буква комплекта | Буква S006 §13 и S008 §3 |
+|---|---|---|
+| Document, DocumentVersion, DocumentMetadata, SourceArtifact, SourceLocation | A | A |
+| StructuralElement | B | B |
+| DocumentObject, TermDefinition, ObjectRepresentation | C | B |
+| Annotation | D | B |
+| DocumentReference, DocumentAmendment, AmendmentOperation | D | C |
+| ParserProfile, ParsingRun, ValidationReport, ValidationIssue | E | D |
+| RetrievalChunk, IndexManifest, EmbeddingConfiguration, RetrievalConfiguration, RetrievalHit, RetrievalTrace, GraphProjection | E | E |
+
+SnapshotManifest, CorpusSnapshot, AccessGrant, TextSegment и прикладные слои запроса и чатов добавлены контрактами v3. Они не входят в исходные 14 основных и 14 вспомогательных типов и не меняют буквы таблицы.
+
 Для всех кандидатов с validation_status предлагаются значения pending, verified, rejected, needs_review. Подтверждение извлечения и применимость нормы оцениваются отдельно.
 
 ## StructuralElement
@@ -205,14 +220,30 @@ Document, DocumentVersion, DocumentMetadata, SourceArtifact, SourceLocation и O
 | element_id, version_id, parsing_run_id | ID, Ref<DocumentVersion>, Ref<ParsingRun> | E1, V1, P1. Запуск и элемент относятся к одной редакции |
 | parent_id | Ref<StructuralElement>? | Отсутствует у корня дерева редакции в снимке; E0 |
 | element_type, original_type | Enum, Str? | article, «СТАТЬЯ». Допустимые типы приведены ниже |
-| number, title, subtitle, text | Str? каждое | «16_1», «Контроль», «Перед пуском», дословный собственный текст без повторения дочерних блоков |
+| number, title, subtitle, text | Str? каждое | «16_1», «Контроль», «Перед пуском», дословный собственный текст без повторения дочерних блоков. В text сохраняются разметка `<u>…</u>` и экранирование `\` производного файла. Отображение и поисковый текст чанка снимают эту разметку. `<u>` — сигнал-кандидат ссылки, не доказательство цели |
 | level, order_index | Int | От 0. У ребёнка уровень родителя + 1; уникальный порядок среди соседей |
 | hierarchy_path | Ref<StructuralElement>[] | Вычисляемый путь от корня, включая узел; [E0,E1] |
 | language, content_role | Language?, Enum | ru; normative, informative, editorial, commentary, administrative, unknown |
-| source_locations, validation_status | Ref<SourceLocation>[], Enum | Непустой массив для исходного узла, [] только для виртуального корня; [L1], verified |
+| source_locations, validation_status | Ref<SourceLocation>[], Enum | Непустой массив для исходного узла, [] только для виртуального корня; [L1], verified. При непустых segments список совпадает с локаторами сегментов по порядку |
+| segments | TextSegment[] | Упорядоченные сегменты собственного текста. Обязателен и непуст, когда text задан; пуст, когда text отсутствует. Склейка сегментов равна text |
 | annotation_ids | Ref<Annotation>[] | Вычисляется по обратной ссылке; [AN1] |
 
 Типы: document_root, title_page, abstract, foreword, preface, introduction, table_of_contents, scope, general_provisions, normative_references, amendment_history, amendment_entry, terms_and_definitions, definition, abbreviations_and_symbols, part, chapter, section, subsection, article, clause, subclause, paragraph, list_item, note, example, warning, appendix, annex, bibliography, alphabetical_index, index_entry, keywords_section, editorial_note, commentary, unknown. Окончательное объединение annex/appendix открыто. RU/EN-указатели представлены отдельными alphabetical_index с language и дочерними index_entry; номер печатается без изменений, переход к определению хранится как DocumentReference.
+
+Служебные строки выгрузки (колонтитул, подвал портала, строка о подготовке текста, комментарий портала и отсылка к сравнительному анализу) не входят в `text`, не становятся сегментами и не хранятся. Профиль BASE отбрасывает их по общему списку игнорируемых строк. В покрытии текста они учитываются только счётчиком. Если такая строка разрывает элемент, узел хранит несколько сегментов. Непрерывный элемент — это один сегмент, у которого `text` элемента равен `text` сегмента.
+
+## TextSegment
+
+Вложенное значение StructuralElement. Один сегмент — один непрерывный срез производного файла.
+
+| Поле | Тип | Обязательно | Default | Ограничение | Синтетический пример |
+|---|---|---|---|---|---|
+| `order_index` | `Int` | Да | — | С 0 без пропусков внутри элемента | `0` |
+| `text` | `Str` | Да | — | Дословный кусок файла, без отброшенных служебных строк | `…- См.` |
+| `source_location_id` | `Ref<SourceLocation>` | Да | — | Ровно один локатор `kind=text` на весь кусок сегмента | `L10` |
+| `joiner_after` | `Str` | Нет | — | Дословные символы между этим сегментом и следующим. Нет у последнего сегмента. Служебная строка в joiner не входит | `\n` |
+
+`StructuralElement.text` равен склейке `text` и `joiner_after` по возрастанию `order_index`. Отсутствующий joiner в склейку не добавляет символов. Пример разрыва: сегмент 0 — `…- См.` и joiner `\n`, сегмент 1 — `предыдущую редакцию)` без joiner. Текст элемента — `…- См.\nпредыдущую редакцию)`. Подвал между этими кусками в строку не входит.
 
 ## DocumentObject
 
@@ -289,7 +320,7 @@ HTML — основное структурное представление та
 | amending_document_id | Ref<Document>? | D2, если установлен |
 | amending_document_designation | Str? | «СИНТ-ИЗМ-02»; сохранить исходное обозначение даже при отсутствии D2 |
 | amending_document_date | PartialDate? | 2032-01-12 |
-| amendment_type | Enum | addition, modification, replacement, repeal, correction, renumbering, mixed, unknown |
+| amendment_type | Enum | Объединение перечней комплекта и S006 §7.2: addition, modification, replacement, deletion, repeal, correction, renumbering, applicability_change, effective_date_change, mixed, unknown. deletion — исключение элемента; correction — исправление без смены состава нормы; applicability_change и effective_date_change — смена условий применения и даты вступления; mixed допустим только у записи истории, которая содержит несколько операций |
 | publication_source | Str? | «Синтетический бюллетень» |
 | publication_date | PartialDate? | 2032-01-15 |
 | publication_identifier | Str? | «0000123» |
@@ -311,7 +342,7 @@ HTML — основное структурное представление та
 
 | Поля | Тип | Смысл и пример |
 |---|---|---|
-| operation_id, order_index, operation_type | ID, Int, Enum | OP1, 0, addition; тип из словаря DocumentAmendment кроме mixed |
+| operation_id, order_index, operation_type | ID, Int, Enum | OP1, 0, addition; тип из перечня DocumentAmendment кроме mixed |
 | target_entity_type, target_entity_id, target_locator | Enum, ID?, Str? | paragraph, E17, «абзац 2 пункта 2_1»; прочие цели element/object/term/document |
 | source_version_id, resulting_version_id | Ref<DocumentVersion>? каждое | V0, V1, если соответствия подтверждены; обе редакции D1 |
 | before_text, after_text | Str? каждое | Только известные дословные состояния; отсутствие не трактуется как пустой текст |
@@ -331,11 +362,11 @@ HTML — основное структурное представление та
 | document_types, supported_formats | Enum[], Enum[] | [GOST_R], [md,txt] |
 | configuration_key, configuration_sha256 | Str, Str | Снимок декларативных настроек и его SHA-256 |
 | resolved_configuration_key, resolved_sha256 | Str, Str | Разрешённый снимок наследования и SHA-256 для ParsingRun.profile_sha256 |
-| status, provenance | Enum, Str | draft/approved/retired и основание изменения |
+| status, provenance | Enum, Str | draft, validated, approved, retired и основание изменения. draft — создан или изменён и не утверждён; validated — прошёл автоматические проверки; approved — утверждён для разбора; retired — снят |
 
 См. [правила профилей](parser_profiles.md). Контракт DSL открыт.
 
-Изменение общего семейного профиля проходит регрессионную проверку на примерах семейства. Профили draft и retired не выбираются автоматически для публикационного разбора. Исправленный профиль регистрируется новой версией.
+Изменение общего семейного профиля проходит регрессионную проверку на примерах семейства. Для публикационного разбора выбирается только статус `approved`. Профили `draft`, `validated` и `retired` автоматически не выбираются. Исправленный профиль регистрируется новой версией.
 
 ## UNDM Schema Version
 
@@ -348,7 +379,61 @@ HTML — основное структурное представление та
 | migration_status | Enum | not_required, required, complete, blocked |
 | migration_reference | Str? | Идентификатор плана преобразования старого снимка |
 
-Версия и хеш схемы хранятся в manifest JSON-пакета. Одинаковый snapshot_id указывает на одну schema_version. MAJOR означает несовместимое изменение, MINOR — обратно совместимое расширение, PATCH — исправление спецификации без изменения смысла записей. История схем и миграций сохраняется вместе со снимками.
+Версия и хеш схемы хранятся в SnapshotManifest. Одинаковый snapshot_id указывает на одну schema_version. MAJOR означает несовместимое изменение, MINOR — обратно совместимое расширение, PATCH — исправление спецификации без изменения смысла записей. История схем и миграций сохраняется вместе со снимками. Подмножество v3 для моделей B–E меняет схему как MINOR и помечается в JSON Schema значением `provisional`.
+
+## SnapshotManifest
+
+Неизменяемый снимок одной опубликованной редакции. Поле `snapshot_id` у RetrievalChunk, IndexManifest и Evidence ссылается на эту запись.
+
+| Поле | Тип | Обязательно | Default | Ограничение | Синтетический пример |
+|---|---|---|---|---|---|
+| `snapshot_id` | `ID` | Да | — | Неизменяемый идентификатор снимка | `S1` |
+| `version_id` | `Ref<DocumentVersion>` | Да | — | Редакция, которую фиксирует снимок | `V1` |
+| `schema_version` | `Str` | Да | — | Совпадает с версией схемы пакета | `0.1.0` |
+| `schema_checksum` | `Str` | Да | — | SHA-256 точных байтов применённых JSON Schema | `ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad` |
+| `parsing_run_id` | `Ref<ParsingRun>` | Да | — | Запуск, давший дерево этого снимка | `P1` |
+| `chunking_version` | `Str` | Нет | — | Присутствует, если в снимок входят чанки | `1.0.0` |
+| `collection_checksums` | map `Str` → `Str` | Да | — | SHA-256 канонических байтов каждой коллекции пакета | `{structural_elements: ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad}` |
+| `published_at` | `Instant` | Да | — | UTC публикации снимка | `2026-12-08T09:04:00Z` |
+| `parent_snapshot_id` | `Ref<SnapshotManifest>` | Нет | — | Предыдущий снимок той же редакции; граф без циклов | `S0` |
+
+Повторный разбор той же редакции создаёт новый snapshot_id. Идентификаторы элементов внутри нового снимка не обязаны совпадать с предыдущим разбором.
+
+## CorpusSnapshot
+
+Набор опубликованных снимков редакций, с которым работает один запрос, и указатель на поколение поисковых проекций.
+
+| Поле | Тип | Обязательно | Default | Ограничение | Синтетический пример |
+|---|---|---|---|---|---|
+| `corpus_snapshot_id` | `ID` | Да | — | Неизменяемый идентификатор набора | `CS1` |
+| `snapshot_ids` | `Ref<SnapshotManifest>[]` | Да | — | Непустой список без повторов | `[S1, S2]` |
+| `generation_id` | `ID` | Нет | — | Поколение индекса, опубликованное для этого набора. Отсутствует, пока индекс не готов | `GEN1` |
+| `published_at` | `Instant` | Да | — | UTC публикации набора | `2026-12-08T09:05:00Z` |
+| `parent_corpus_snapshot_id` | `Ref<CorpusSnapshot>` | Нет | — | Предыдущий набор; граф без циклов | `CS0` |
+
+Если `generation_id` задан, у каждого снимка из `snapshot_ids` есть IndexManifest с тем же `generation_id` и состоянием `ready`. Поколение в состоянии `building` в набор не входит.
+
+## AccessGrant
+
+Реестр допуска экземпляра. Ограничения наследуют производные артефакты, чанки, Evidence и цитаты. Действующее разрешение экземпляра — единственная запись со статусом `confirmed`. Новая проверка переводит прежнюю подтверждённую запись в `revoked`. Экземпляр без подтверждённой записи остаётся в карантине соответствующего пути. Выход extraction_output без собственной записи наследует допуск входного original и может только сузить его.
+
+Для текущего корпуса из открытых источников манифест записывает `send_to_provider=true`. Это значение оператора, а не подстановка отсутствующего поля.
+
+| Поле | Тип | Обязательно | Default | Ограничение | Синтетический пример |
+|---|---|---|---|---|---|
+| `grant_id` | `ID` | Да | — | Идентификатор записи проверки | `G1` |
+| `artifact_id` | `Ref<SourceArtifact>` | Да | — | Экземпляр, для которого подтверждён допуск | `A1` |
+| `basis` | `Str` | Да | — | Основание доступа без секретов и без текста нормы | `открытый источник, манифест SYN-D1` |
+| `allow_storage` | `Bool` | Да | — | Разрешение хранить байты | `true` |
+| `allow_extraction` | `Bool` | Да | — | Разрешение извлекать производный текст | `true` |
+| `send_to_provider` | `Bool` | Да | — | Разрешение отправить текст внешнему провайдеру моделей | `true` |
+| `allow_indexing` | `Bool` | Да | — | Разрешение строить поисковую проекцию | `true` |
+| `show_fragment` | `Bool` | Да | — | Разрешение показать дословный фрагмент пользователю | `true` |
+| `audience_keys` | `Str[]` | Да | — | Непустой круг пользователей или групп | `[engineer]` |
+| `status` | `Enum` | Да | — | confirmed, unconfirmed, revoked | `confirmed` |
+| `reviewed_at` | `Instant` | Да | — | UTC проверки допуска | `2026-12-08T09:00:00Z` |
+
+Чтение цитаты проверяет допуск заново. Ответ в чате хранит идентификаторы и `snapshot_id`, а не копию прав.
 
 ## ValidationReport
 
@@ -381,15 +466,17 @@ HTML — основное структурное представление та
 | chunking_strategy, chunking_version | Str, Str | parent-child, 1.0.0; отдельная версия от версии парсера и UNDM |
 | language, source_locations | Language?, Ref<SourceLocation>[] | ru, [L1]; локаторы якорей обязательны |
 | search_text | Str? | Необязательный совместимый alias для text; физическое хранение одновременно с text не требуется |
-| snapshot_id, content_sha256 | ID, Str | Снимок UNDM и SHA-256 точных байтов поискового текста |
+| snapshot_id, content_sha256 | Ref<SnapshotManifest>, Str | Снимок редакции и SHA-256 точных байтов поискового текста |
 
 Размер и границы чанка определяет chunking_strategy. Поисковое обогащение, включая заголовок и родительский контекст, хранится только в RetrievalChunk.text. Цитата повторно извлекается из StructuralElement.text или соответствующего DocumentObject и SourceLocation. Ссылка каждого чанка должна сохранять document_id, version_id, parsing_run_id, иерархический путь и исходные элементы/объекты. Chunking и parsing — независимо версионируемые операции.
+
+Полезная нагрузка точки Qdrant хранит `document_id`, `version_id`, `element_id`, `document_type`, печатный `number`, `language`, `parsing_run_id`, `snapshot_id`, `chunk_type` и `access_tags`. Статус документа в эту нагрузку не входит и не используется как фильтр: применимость определяет VersionScope.
 
 ## IndexManifest
 
 | Поля | Тип | Смысл и пример |
 |---|---|---|
-| manifest_id, snapshot_id, generation_id | ID | IM1, S1, GEN1 |
+| manifest_id, snapshot_id, generation_id | ID, Ref<SnapshotManifest>, ID | IM1, S1, GEN1. snapshot_id — снимок редакции, из которого собрана проекция |
 | backend, state | Enum, Enum | qdrant/postgres/neo4j; building/ready/failed/retired |
 | settings_revision, embedding_configuration_id | Str, Ref<EmbeddingConfiguration>? | cfg-1, EC1 для dense |
 | item_count, created_at | Int, Instant | 120, 2026-12-08T09:00:00Z |
@@ -460,5 +547,325 @@ HTML — основное структурное представление та
 ### Дополнения к ParsingRun для блока E
 
 Минимальный контракт A остаётся контрактом завершённого запуска, выдавшего результат. Для E обсуждаются поля input_snapshot_id (ID снимка), adaptation_reference (Str? идентификатор версии предложения), started_at (Instant), result_snapshot_id (ID? для опубликованного результата). Неуспешная попытка отражается в журнале заданий и отчёте обработки; она не образует завершённый ParsingRun без результата.
+
+У редакции, подготовленной к разбору, среди связанных `extraction_output` ровно один артефакт с `derivation_role=primary` и ноль или более `cross_check`. Парсер читает primary. Файл `cross_check` сверяет текст и числовые токены и в дерево не подаётся.
+
+## Прикладной слой запроса
+
+Контракт предварительный и в пакет UNDM не входит. Его фиксирует [ADR 0009](decisions/0009-v3-subset-and-contracts.md). Сервис запросов не читает хранилище чатов: сервис чатов передаёт карточку и пары реплик в QueryRequest. Сервер закрепляет `corpus_snapshot_id` и конфигурацию до завершения запроса.
+
+Карточка контекста не является доказательством. Нормативное утверждение опирается только на Evidence этого запроса. Параметр среды из карточки используется как исходное условие пользователя.
+
+### QueryScope
+
+Область, которую сервер зафиксировал для одного запроса.
+
+| Поле | Тип | Обязательно | Default | Ограничение | Синтетический пример |
+|---|---|---|---|---|---|
+| `mode` | `Enum` | Да | — | documents или all_available | `documents` |
+| `requested_document_ids` | `Ref<Document>[]` | Да | — | Выбор пользователя. При all_available пуст: сервер раскрывает каталог | `[D1]` |
+| `admitted_document_ids` | `Ref<Document>[]` | Да | — | Пересечение выбора с допуском пользователя. Пустой список запрос не исполняет | `[D1]` |
+| `corpus_snapshot_id` | `Ref<CorpusSnapshot>` | Да | — | Набор снимков, закреплённый сервером | `CS1` |
+| `user_id` | `Str` | Да | — | Пользователь конфигурации v3 | `user-a` |
+| `context_card_revision` | `Int` | Нет | — | Номер переданной ревизии карточки. Нет у первого вопроса | `3` |
+| `recent_pair_message_ids` | `ID[]` | Да | [] | Идентификаторы сообщений переданных пар, не больше четырёх | `[M1, M2]` |
+
+### RecentPair
+
+Одна подтверждённая пара основного чата. В запрос входят не больше двух пар.
+
+| Поле | Тип | Обязательно | Default | Ограничение | Синтетический пример |
+|---|---|---|---|---|---|
+| `question_message_id` | `ID` | Да | — | Сообщение основного чата с kind=question | `M1` |
+| `answer_message_id` | `ID` | Да | — | Ответ на этот вопрос со статусом complete или partial | `M2` |
+| `question_text` | `Str` | Да | — | Текст вопроса | `Какой класс для аммиака 30 т?` |
+| `answer_text` | `Str` | Да | — | Текст подтверждённого ответа | `При массе 30 т см. таблицу 2.` |
+
+### QueryRequest
+
+| Поле | Тип | Обязательно | Default | Ограничение | Синтетический пример |
+|---|---|---|---|---|---|
+| `request_id` | `ID` | Да | — | Идентификатор запроса | `QR1` |
+| `question` | `Str` | Да | — | Новый вопрос пользователя дословно | `А для второго класса?` |
+| `query_scope` | `QueryScope` | Да | — | Зафиксированная область | `{mode: documents, admitted_document_ids: [D1]}` |
+| `context_card` | `ContextCard` | Нет | — | Последняя готовая ревизия. Нет, если карточки ещё не было | `{revision: 3}` |
+| `recent_pairs` | `RecentPair[]` | Да | [] | Не больше двух пар основного чата до текущего вопроса | `[P1]` |
+
+Боковые сообщения и резюме в `recent_pairs` и в карточку запроса не входят. Пары со статусом ответа `failed` не передаются.
+
+### SubQuery
+
+| Поле | Тип | Обязательно | Default | Ограничение | Синтетический пример |
+|---|---|---|---|---|---|
+| `subquery_id` | `ID` | Да | — | Стабилен внутри CondensedQuery | `SQ1` |
+| `order_index` | `Int` | Да | — | С 0, уникален среди подвопросов | `0` |
+| `aspect` | `Str` | Да | — | Самостоятельный информационный аспект | `класс опасности аммиака` |
+| `semantic_query` | `Str` | Да | — | Смысловая формулировка для dense-поиска | `класс опасности аммиака при массе 30 т` |
+| `lexical_terms` | `Str[]` | Да | [] | Обозначения, номера и термины для BM25. В v3 пишутся в трассу, в поиск идут с v4 | `[аммиак, 30 т]` |
+
+### CondensedQuery
+
+Результат конденсатора. Хранится в ответе и позволяет повторить поиск.
+
+| Поле | Тип | Обязательно | Default | Ограничение | Синтетический пример |
+|---|---|---|---|---|---|
+| `condensed_question` | `Str` | Да | — | Самостоятельная формулировка нового вопроса | `Какой класс ОПО для аммиака массой 30 т?` |
+| `subqueries` | `SubQuery[]` | Да | — | От 1 до 5 аспектов | `[SQ1]` |
+| `answered_in_history` | `ID` | Нет | — | message_id прежнего ответа, если вопрос уже разбирался | `M2` |
+
+Конденсатор получает карточку, не больше двух последних пар и новый вопрос. В финальную генерацию переписка не передаётся: туда входят системная инструкция, карточка, Evidence и `condensed_question`.
+
+### VersionMember
+
+| Поле | Тип | Обязательно | Default | Ограничение | Синтетический пример |
+|---|---|---|---|---|---|
+| `document_id` | `Ref<Document>` | Да | — | Документ группы | `D1` |
+| `version_id` | `Ref<DocumentVersion>` | Да | — | Редакция этого документа | `V1` |
+
+### VersionGroup
+
+| Поле | Тип | Обязательно | Default | Ограничение | Синтетический пример |
+|---|---|---|---|---|---|
+| `group_id` | `ID` | Да | — | Идентификатор группы применимости | `VG1` |
+| `label` | `Str` | Да | — | Видимая метка группы | `на июнь 2032` |
+| `basis` | `Enum` | Да | — | explicit_edition, explicit_date, ambiguous, unknown, historical_comparison | `explicit_date` |
+| `members` | `VersionMember[]` | Да | — | В одной группе у документа не больше одной редакции | `[{document_id: D1, version_id: V1}]` |
+
+### VersionScope
+
+| Поле | Тип | Обязательно | Default | Ограничение | Синтетический пример |
+|---|---|---|---|---|---|
+| `scope_id` | `ID` | Да | — | Идентификатор области редакций ответа | `VS1` |
+| `groups` | `VersionGroup[]` | Да | — | Непустой список групп. Историческое сравнение — отдельные группы | `[VG1]` |
+| `warnings` | `Str[]` | Да | [] | Неустранимая неопределённость редакции или статуса | `[редакция не названа]` |
+
+«Последняя загруженная» редакция группой не выбирается. Явно названная историческая редакция не заменяется более новой.
+
+### QuoteSpan
+
+Срез цитаты внутри одного сегмента.
+
+| Поле | Тип | Обязательно | Default | Ограничение | Синтетический пример |
+|---|---|---|---|---|---|
+| `segment_index` | `Int` | Да | — | `order_index` существующего сегмента элемента | `0` |
+| `start` | `Int` | Да | — | 0 ≤ start < end ≤ длина `text` сегмента | `0` |
+| `end` | `Int` | Да | — | Полуоткрытый конец среза в тексте сегмента | `4` |
+
+### Evidence
+
+Роль `role` берётся из категорий S001, раздел о сохранении результатов поиска: основное требование, методика, определение, ограничение, исключение, нормативная ссылка, поясняющий материал.
+
+| Поле | Тип | Обязательно | Default | Ограничение | Синтетический пример |
+|---|---|---|---|---|---|
+| `evidence_id` | `ID` | Да | — | Идентификатор доказательства внутри ответа | `EV1` |
+| `subquery_id` | `ID` | Да | — | Подвопрос, для которого собрано доказательство | `SQ1` |
+| `document_id` | `Ref<Document>` | Да | — | Входит в admitted_document_ids | `D1` |
+| `version_id` | `Ref<DocumentVersion>` | Да | — | Входит в VersionScope ответа | `V1` |
+| `snapshot_id` | `Ref<SnapshotManifest>` | Да | — | Снимок этой редакции внутри corpus_snapshot_id запроса | `S1` |
+| `language` | `Language` | Да | — | Язык цитируемого текста | `ru` |
+| `element_id` | `Ref<StructuralElement>` | Да | — | Элемент того же снимка | `E1` |
+| `object_id` | `Ref<DocumentObject>` | Нет | — | Заполняется, когда опора — объект | `OB1` |
+| `term_id` | `Ref<TermDefinition>` | Нет | — | Заполняется, когда опора — определение | `T1` |
+| `source_locations` | `Ref<SourceLocation>[]` | Да | — | Непустой список, каждый локатор входит в локаторы элемента | `[L10]` |
+| `quote` | `Str` | Да | — | Дословный фрагмент, подстрока `element.text` | `…- См.` |
+| `spans` | `QuoteSpan[]` | Да | — | Непустое покрытие quote по сегментам | `[{segment_index: 0, start: 0, end: 6}]` |
+| `role` | `Enum` | Да | — | primary_requirement, method, definition, limitation, exclusion, normative_reference, explanatory_material | `limitation` |
+
+Склейка срезов `spans` с joiner между соседними сегментами, когда срезы доходят до границы сегмента, равна `quote`. Символы отброшенной служебной строки в `quote` не входят.
+
+### Claim
+
+| Поле | Тип | Обязательно | Default | Ограничение | Синтетический пример |
+|---|---|---|---|---|---|
+| `claim_id` | `ID` | Да | — | Идентификатор утверждения | `CL1` |
+| `subquery_id` | `ID` | Да | — | Подвопрос матрицы покрытия | `SQ1` |
+| `statement` | `Str` | Да | — | Проверяемая формулировка | `При массе 30 т применяется порог таблицы 2.` |
+| `claim_kind` | `Enum` | Да | — | direct_requirement — прямое нормативное требование; analytical_inference — аналитический вывод | `direct_requirement` |
+| `conditions` | `Str` | Нет | — | Условие, включая параметр карточки как данное пользователя | `при массе аммиака 30 т` |
+| `supporting_evidence_ids` | `Ref<Evidence>[]` | Да | — | Непустой список для утверждения, которое остаётся в ответе | `[EV1]` |
+| `conflicting_evidence_ids` | `Ref<Evidence>[]` | Да | [] | Доказательства, которые утверждение не снимает | `[]` |
+
+Утверждение без Evidence этого запроса в ответ не входит, даже если тот же текст есть в карточке контекста.
+
+### Citation
+
+| Поле | Тип | Обязательно | Default | Ограничение | Синтетический пример |
+|---|---|---|---|---|---|
+| `citation_id` | `ID` | Да | — | Идентификатор карточки источника | `CIT1` |
+| `evidence_id` | `Ref<Evidence>` | Да | — | Evidence того же ответа | `EV1` |
+| `designation` | `Str` | Да | — | Обозначение документа из паспорта или исходной записи | `ГОСТ Р СИНТ-01` |
+| `edition_label` | `Str` | Нет | — | Метка редакции. Нет, если редакция не установлена: показ говорит «не установлена» | `Редакция 2` |
+| `printed_path` | `Str` | Да | — | Печатный путь элемента | `статья 16_1, пункт 2_1` |
+| `locator_label` | `Str` | Да | — | Подпись локатора для пользователя | `производный текст, символы [0,6)` |
+
+### Gap
+
+| Поле | Тип | Обязательно | Default | Ограничение | Синтетический пример |
+|---|---|---|---|---|---|
+| `gap_id` | `ID` | Да | — | Идентификатор пробела | `GP1` |
+| `subquery_id` | `ID` | Нет | — | Подвопрос без опоры. Нет у пробела всей области | `SQ2` |
+| `reason` | `Enum` | Да | — | no_evidence, outside_selection, version_uncertain, access_denied, invalid_citation, object_unverified | `no_evidence` |
+| `description` | `Str` | Да | — | Что отсутствует, без достроенной нормы | `Порог для второго класса в выбранных документах не найден.` |
+
+### AnswerSection
+
+Разделы шаблона S001, агент синтеза ответа. Пустой раздел в массив не включается.
+
+| Поле | Тип | Обязательно | Default | Ограничение | Синтетический пример |
+|---|---|---|---|---|---|
+| `kind` | `Enum` | Да | — | summary, requirements, elaboration, methods, formulas, tables_and_values, limitations, comparison, edition_changes, sources | `summary` |
+| `text` | `Str` | Да | — | Текст раздела. Нормативные предложения ссылаются на claim_id | `Кратко: порог берётся из таблицы 2.` |
+| `claim_ids` | `Ref<Claim>[]` | Да | [] | Утверждения раздела. У summary допустим пустой список, если резюме только называет пробел | `[CL1]` |
+
+Порядок показа: краткое резюме, нормативные требования, раскрытие, методы, формулы, таблицы и значения, ограничения и условия, сопоставление документов, изменения редакций, первоисточники. В v3 разделы formulas и tables_and_values содержат производный текст MD с пометкой «производный текст, объект не проверен».
+
+### AnswerPayload
+
+| Поле | Тип | Обязательно | Default | Ограничение | Синтетический пример |
+|---|---|---|---|---|---|
+| `answer_id` | `ID` | Да | — | Идентификатор ответа | `AN1` |
+| `status` | `Enum` | Да | — | complete, partial, abstained, clarification, failed. clarification зарезервирован до v9 | `partial` |
+| `condensed_query` | `CondensedQuery` | Да | — | Формулировка, по которой шёл поиск | `{condensed_question: Какой класс…}` |
+| `version_scope` | `VersionScope` | Да | — | Группы редакций ответа | `{scope_id: VS1}` |
+| `evidence` | `Evidence[]` | Да | [] | Доказательства этого запроса | `[EV1]` |
+| `claims` | `Claim[]` | Да | [] | Проверенные утверждения | `[CL1]` |
+| `citations` | `Citation[]` | Да | [] | Карточки, прошедшие цепочку цитаты | `[CIT1]` |
+| `sections` | `AnswerSection[]` | Да | [] | Непустые разделы шаблона по порядку | `[{kind: summary}]` |
+| `gaps` | `Gap[]` | Да | [] | Явные пробелы | `[GP1]` |
+| `corpus_snapshot_id` | `Ref<CorpusSnapshot>` | Да | — | Тот же набор, что в QueryScope. Снимок редакции хранится в Evidence.snapshot_id | `CS1` |
+
+## Прикладной слой чатов
+
+Записи диалога хранятся отдельно от UNDM по [ADR 0008](decisions/0008-chat-history-store.md). Системные Instant этого слоя не являются нормативными датами.
+
+### Chat
+
+| Поле | Тип | Обязательно | Default | Ограничение | Синтетический пример |
+|---|---|---|---|---|---|
+| `chat_id` | `ID` | Да | — | Идентификатор чата | `CH1` |
+| `owner_user_id` | `Str` | Да | — | Владелец; чужой чат для чтения недоступен | `user-a` |
+| `title` | `Str` | Да | — | Заголовок из первого вопроса, далее сохраняется | `Класс для аммиака` |
+| `created_at` | `Instant` | Да | — | UTC создания | `2026-12-08T10:00:00Z` |
+| `updated_at` | `Instant` | Да | — | UTC последнего изменения, не раньше created_at | `2026-12-08T10:05:00Z` |
+| `deleted_at` | `Instant` | Нет | — | Мягкое удаление. Пока поле есть, новые ответы не записываются | `2026-12-08T11:00:00Z` |
+| `selection_revision` | `Int` | Да | — | Номер действующего Selection, с 1 | `1` |
+
+### Selection
+
+| Поле | Тип | Обязательно | Default | Ограничение | Синтетический пример |
+|---|---|---|---|---|---|
+| `chat_id` | `Ref<Chat>` | Да | — | Чат-владелец | `CH1` |
+| `revision` | `Int` | Да | — | Уникальна в чате, с 1 | `1` |
+| `mode` | `Enum` | Да | — | documents или all_available | `documents` |
+| `document_ids` | `Ref<Document>[]` | Да | [] | При documents — выбранные документы. При all_available пуст | `[D1, D2]` |
+| `updated_at` | `Instant` | Да | — | UTC этой ревизии | `2026-12-08T10:00:00Z` |
+
+### Message
+
+| Поле | Тип | Обязательно | Default | Ограничение | Синтетический пример |
+|---|---|---|---|---|---|
+| `message_id` | `ID` | Да | — | Идентификатор сообщения | `M1` |
+| `chat_id` | `Ref<Chat>` | Да | — | Чат-владелец | `CH1` |
+| `thread` | `Enum` | Да | — | main или side | `main` |
+| `role` | `Enum` | Да | — | user или assistant | `user` |
+| `kind` | `Enum` | Да | — | question, answer, side_question, side_answer, summary | `question` |
+| `text` | `Str` | Да | — | Текст сообщения | `Какой класс для аммиака 30 т?` |
+| `status` | `Enum` | Да | — | confirmed, pending, complete, partial, abstained, failed, cancelled | `confirmed` |
+| `client_operation_id` | `Str` | Да | — | Уникален среди операций чата | `op-1` |
+| `reply_to` | `ID` | Нет | — | message_id вопроса для ответа | `M1` |
+| `boundary_message_id` | `ID` | Нет | — | Для бокового сообщения и резюме: последнее учтённое основное сообщение | `M2` |
+| `message_refs` | `ID[]` | Да | [] | Ссылки на сообщения основного чата | `[M2]` |
+| `created_at` | `Instant` | Да | — | UTC записи | `2026-12-08T10:01:00Z` |
+| `query_scope` | `QueryScope` | Нет | — | Обязателен у основного ответа | `{corpus_snapshot_id: CS1}` |
+| `answer_id` | `ID` | Нет | — | Ссылка на AnswerPayload основного ответа. В чате хранятся идентификаторы доказательств и снимок | `AN1` |
+
+Вопрос принимается со статусом `confirmed`. Ответ создаётся со статусом `pending` и завершается одним из статусов AnswerPayload либо `failed`.
+
+### Summary
+
+Неизменяемая запись. Текст резюме совпадает с текстом сообщения `kind=summary` и после записи не меняется.
+
+| Поле | Тип | Обязательно | Default | Ограничение | Синтетический пример |
+|---|---|---|---|---|---|
+| `summary_id` | `ID` | Да | — | Идентификатор резюме | `SUM1` |
+| `chat_id` | `Ref<Chat>` | Да | — | Чат | `CH1` |
+| `message_id` | `ID` | Да | — | Сообщение side с kind=summary | `M9` |
+| `boundary_message_id` | `ID` | Да | — | Последнее подтверждённое основное сообщение, вошедшее в итог | `M2` |
+| `text` | `Str` | Да | — | Вопросы, выводы, ограничения и открытые вопросы | `Вопрос о классе аммиака.` |
+| `citation_ids` | `ID[]` | Да | [] | Citation ответов на границе и раньше | `[CIT1]` |
+| `created_at` | `Instant` | Да | — | UTC создания. Повторная кнопка создаёт новое резюме | `2026-12-08T10:20:00Z` |
+
+Резюме без подтверждённых основных сообщений не создаётся. Поздние основные сообщения байты резюме не меняют.
+
+### OperationRecord
+
+| Поле | Тип | Обязательно | Default | Ограничение | Синтетический пример |
+|---|---|---|---|---|---|
+| `client_operation_id` | `Str` | Да | — | Ключ идемпотентности, уникален в чате | `op-1` |
+| `chat_id` | `Ref<Chat>` | Да | — | Чат операции | `CH1` |
+| `operation` | `Enum` | Да | — | main_query, side_query, summary, delete | `main_query` |
+| `status` | `Enum` | Да | — | accepted, pending, complete, failed, cancelled | `complete` |
+| `created_at` | `Instant` | Да | — | UTC приёма операции | `2026-12-08T10:01:00Z` |
+
+Повтор с тем же `client_operation_id` возвращает прежний результат и вторую запись не создаёт.
+
+### ContextNorm
+
+Норматив карточки. Строится из AnswerPayload без вызова модели.
+
+| Поле | Тип | Обязательно | Default | Ограничение | Синтетический пример |
+|---|---|---|---|---|---|
+| `designation` | `Str` | Да | — | Обозначение, как его увидел ответ | `ГОСТ Р СИНТ-01` |
+| `document_id` | `Ref<Document>` | Нет | — | Если документ разрешён в Evidence | `D1` |
+| `version_id` | `Ref<DocumentVersion>` | Нет | — | Редакция из Evidence | `V1` |
+| `element_id` | `Ref<StructuralElement>` | Нет | — | Элемент из Evidence | `E1` |
+| `printed_path` | `Str` | Нет | — | Печатный путь | `статья 4, пункт 3` |
+| `source_message_id` | `ID` | Да | — | Сообщение, из которого взят норматив | `M2` |
+
+### ContextParameter
+
+Параметр среды. Извлекается из текста вопроса пользователя. Значение без `source_message_id` отбрасывается.
+
+| Поле | Тип | Обязательно | Default | Ограничение | Синтетический пример |
+|---|---|---|---|---|---|
+| `name` | `Str` | Да | — | Имя параметра | `вещество` |
+| `value` | `Str` | Да | — | Значение, как его назвал пользователь | `аммиак` |
+| `unit` | `Str` | Нет | — | Единица, если названа | `т` |
+| `source_message_id` | `ID` | Да | — | Вопрос пользователя | `M1` |
+
+Более поздний вопрос заменяет параметр с тем же именем.
+
+### ContextConstraint
+
+| Поле | Тип | Обязательно | Default | Ограничение | Синтетический пример |
+|---|---|---|---|---|---|
+| `text` | `Str` | Да | — | Ограничение словами пользователя | `только для ОПО III класса` |
+| `source_message_id` | `ID` | Да | — | Вопрос, в котором оно сказано | `M1` |
+
+### ContextOpenQuestion
+
+| Поле | Тип | Обязательно | Default | Ограничение | Синтетический пример |
+|---|---|---|---|---|---|
+| `description` | `Str` | Да | — | Пробел прежнего ответа | `Порог для второго класса не найден.` |
+| `source_message_id` | `ID` | Да | — | Ответ, в котором зафиксирован Gap | `M2` |
+
+### ContextCard
+
+Неизменяемая ревизия. Следующий вопрос читает последнюю готовую ревизию. Свежая пара приходит через `recent_pairs`, поэтому незавершённый экстрактор контекст не теряет.
+
+| Поле | Тип | Обязательно | Default | Ограничение | Синтетический пример |
+|---|---|---|---|---|---|
+| `chat_id` | `Ref<Chat>` | Да | — | Чат | `CH1` |
+| `revision` | `Int` | Да | — | С 1, уникальна в чате, без перезаписи | `1` |
+| `boundary_message_id` | `ID` | Да | — | Последнее подтверждённое основное сообщение, вошедшее в ревизию | `M2` |
+| `schema_version` | `Str` | Да | — | Версия схемы карточки | `context-card-1` |
+| `norms` | `ContextNorm[]` | Да | [] | Нормативы из Evidence и Citation | `[{designation: ГОСТ Р СИНТ-01}]` |
+| `parameters` | `ContextParameter[]` | Да | [] | Параметры из вопросов пользователя | `[{name: вещество, value: аммиак}]` |
+| `constraints` | `ContextConstraint[]` | Да | [] | Ограничения пользователя | `[{text: только для ОПО III класса}]` |
+| `open_questions` | `ContextOpenQuestion[]` | Да | [] | Gap прошлых ответов | `[{description: порог не найден}]` |
+| `extractor_version` | `Str` | Да | — | Версия экстрактора | `context_card_extract_v1` |
+| `created_at` | `Instant` | Да | — | UTC создания ревизии | `2026-12-08T10:02:00Z` |
+
+Ревизия строится только из подтверждённых основных сообщений на границе и раньше. `norms` и `open_questions` берутся из AnswerPayload. `parameters` и `constraints` извлекает модель только из текста вопросов пользователя. Удаление чата удаляет все ревизии. Элемент карточки, документ которого больше недоступен, в запрос не переносится.
 
 
