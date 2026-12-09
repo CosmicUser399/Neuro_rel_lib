@@ -7,6 +7,7 @@ import uuid
 from datetime import datetime
 from typing import Annotated
 from typing import Any
+from typing import Literal
 from urllib.parse import urlparse
 
 from pydantic import AfterValidator
@@ -16,6 +17,9 @@ from pydantic import SerializerFunctionWrapHandler
 from pydantic import model_serializer
 from pydantic import model_validator
 
+_SEMVER = re.compile(
+    r"^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$"
+)
 _INSTANT = re.compile(
     r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z$"
 )
@@ -107,6 +111,28 @@ def _json_pointer(value: str) -> str:
     return value
 
 
+def _schema_version(value: str) -> str:
+    if _SEMVER.fullmatch(value) is None:
+        raise ValueError("schema_version — MAJOR.MINOR.PATCH")
+    return value
+
+
+def _ensure_unique(values: list[str], field_name: str) -> None:
+    """Отклонить повтор идентификатора в списке ссылок."""
+    if len(values) != len(set(values)):
+        message = f"повтор идентификатора в {field_name}"
+        raise ValueError(message)
+
+
+def _mark_provisional(
+    schema: dict[str, Any],
+    model: type[Any],
+) -> None:
+    """Пометить модель подмножества v3 как provisional."""
+    del model
+    schema["x-undm-status"] = "provisional"
+
+
 def _storage_key(value: str) -> str:
     parts = value.split("/")
     portable = (
@@ -130,6 +156,13 @@ MediaType = Annotated[str, AfterValidator(_media_type)]
 AbsoluteUri = Annotated[str, AfterValidator(_absolute_uri)]
 JsonPointer = Annotated[str, AfterValidator(_json_pointer)]
 StorageKey = Annotated[str, AfterValidator(_storage_key)]
+SchemaVersion = Annotated[str, AfterValidator(_schema_version)]
+ValidationStatus = Literal[
+    "pending",
+    "verified",
+    "rejected",
+    "needs_review",
+]
 
 
 class UndmModel(BaseModel):
@@ -162,3 +195,17 @@ class UndmModel(BaseModel):
             for key, value in dumped.items()
             if value is not None
         }
+
+
+class ProvisionalModel(UndmModel):
+    """Модель подмножества v3 со статусом provisional.
+
+    Пометка попадает в JSON Schema. Утверждение
+    контрактов B–E по-прежнему впереди.
+    """
+
+    model_config = ConfigDict(
+        extra="forbid",
+        strict=True,
+        json_schema_extra=_mark_provisional,
+    )
