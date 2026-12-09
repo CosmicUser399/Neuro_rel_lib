@@ -1,0 +1,13 @@
+# Порядок пробной кодировки из прототипа v2.
+# Это подсказка оператору, не тихий выбор.
+# Кодировку объявляет манифест. Расхождение — ошибка.
+# Получатель: V3-I02.
+origin: simple_normative_rag_prototype_v2 load cell
+task: V3-I02
+role: operator_hint
+authoritative: manifest
+silent_fallback: false
+try_order:
+  - utf-8-sig
+  - utf-8
+  - cp1251

@@ -1,0 +1,69 @@
+# TEST_TEXT прототипа v2 и пять assert.
+# Родство переписано по РД-26: 16_1 — сосед статьи 16
+# под главой, 2_1 — сосед пункта 2, а не его ребёнок.
+# Получатель: профиль FZ, задача V3-I04.
+origin: simple_normative_rag_prototype_v2 cell selftest
+source_text: fixtures/prototype/fz_v2_selftest.txt
+rewritten_by: RD-26
+assertions:
+  - id: article_numbers
+    replaces: article_number list of kind article
+    numbers: ["16", "16_1", "16_2"]
+  - id: article_16_clauses_are_siblings
+    replaces: paragraph_number list of the first article
+    parent:
+      element_type: article
+      number: "16"
+    numbers: ["1", "2", "2_1"]
+  - id: article_16_1_parent_is_chapter
+    replaces: parent_article_id == TEST_ART_16
+    number: "16_1"
+    parent:
+      element_type: chapter
+      number: II
+    not_parent:
+      element_type: article
+      number: "16"
+  - id: appendix_numbers
+    replaces: appendix_number list
+    numbers: ["1", "2"]
+  - id: clause_2_1_keeps_editorial_note
+    replaces: note text stays on paragraph 2_1
+    parent:
+      element_type: article
+      number: "16"
+    number: "2_1"
+    text_contains: Федеральным законом
+tree:
+  - element_type: chapter
+    number: II
+    title: ОСНОВЫ
+    children:
+      - element_type: article
+        number: "16"
+        title: БАЗОВАЯ СТАТЬЯ
+        children:
+          - element_type: clause
+            number: "1"
+          - element_type: clause
+            number: "2"
+          - element_type: clause
+            number: "2_1"
+      - element_type: article
+        number: "16_1"
+        title: ПОДСТАТЬЯ ПЕРВАЯ
+        children: []
+      - element_type: article
+        number: "16_2"
+        title: ПОДСТАТЬЯ ВТОРАЯ
+        children:
+          - element_type: clause
+            number: "1"
+  - element_type: appendix
+    number: "1"
+    title: ОПАСНЫЕ ОБЪЕКТЫ
+    parent: document_root
+  - element_type: appendix
+    number: "2"
+    title: ТАБЛИЦА
+    parent: document_root

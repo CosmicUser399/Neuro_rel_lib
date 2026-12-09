@@ -1,0 +1,5 @@
+# Показ аспектов под ответом. Получатель: V3-W03.
+origin: simple_normative_rag_prototype_v2 dialogue
+task: V3-W03
+label: Поисковые аспекты
+placement: раскрытие деталей ответа

@@ -1,0 +1,26 @@
+# Стартовые бюджеты поиска v3.
+# Происхождение: k_per_query=5 в v1 и v2;
+# max_articles=6 в v1; max_parents=8 в v2.
+# Принятое значение родительского контекста — 6.
+# Пороги score FAISS (L2) не переносятся: в Qdrant cosine.
+retrieval_configuration_id: RC-V3-INITIAL
+revision: v3-initial
+channels:
+  - dense
+max_subqueries: 5
+k_per_subquery: 5
+max_parent_contexts: 6
+deduplication:
+  by: chunk
+  key:
+    - version_id
+    - element_id
+  keep: best_rank
+  record_matched_queries: true
+verification_retries: 0
+deadline_ms: 8000
+score_thresholds: null
+prototype:
+  k_per_query: 5
+  max_articles_v1: 6
+  max_parents_v2: 8

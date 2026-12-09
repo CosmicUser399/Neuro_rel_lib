@@ -4,7 +4,9 @@ version = "0.1.0"
 description = "Нормативная база и консультант по надёжности."
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
-dependencies = []
+dependencies = [
+    "pyyaml>=6.0.4",
+]
 
 [dependency-groups]
 dev = [
@@ -22,6 +24,7 @@ build-backend = "hatchling.build"
 target-version = "py312"
 line-length = 79
 src = ["src", "tests"]
+extend-exclude = ["notebooks"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "W", "UP", "B"]
@@ -45,3 +48,6 @@ check_untyped_defs = true
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = ["-q"]
+markers = [
+    "real_corpus: локальные MD и TXT 116-ФЗ; иначе пропуск",
+]

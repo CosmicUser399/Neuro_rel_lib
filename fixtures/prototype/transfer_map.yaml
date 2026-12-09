@@ -1,0 +1,72 @@
+# Куда перенесены пункты раздела 1.4 плана.
+# Непереносимое остаётся только в копии ноутбука.
+items:
+  - id: fz-regex
+    recipients:
+      - fixtures/prototype/fz_profile_patterns.yaml
+    later_task: V3-I04
+  - id: v2-selfcheck
+    recipients:
+      - fixtures/prototype/fz_v2_selftest.txt
+      - fixtures/prototype/expected_tree.yaml
+    later_task: V3-I04
+  - id: v1-regressions
+    recipients:
+      - fixtures/prototype/fz116_expectations.yaml
+    later_task: V3-U04
+  - id: v2-6-census
+    recipients:
+      - fixtures/prototype/fz116_expectations.yaml
+    later_task: V3-I04
+  - id: chunk-text-format
+    recipients:
+      - fixtures/prototype/chunk_text_format.txt
+    later_task: V3-X01
+  - id: decompose-and-fallback
+    recipients:
+      - src/neuro_reliability/llm/prompts/condense_v1.txt
+      - src/neuro_reliability/llm/parse_query_aspects.py
+    later_task: V3-Q03
+  - id: merge-hits
+    recipients:
+      - src/neuro_reliability/retrieval/merge_hits.py
+      - config/retrieval/v3-initial.yaml
+    later_task: V3-Q05
+  - id: answer-rules
+    recipients:
+      - src/neuro_reliability/llm/prompts/answer_rules_v1.txt
+    later_task: V3-Q07
+  - id: encoding-hint
+    recipients:
+      - config/ingestion/encoding_hint.yaml
+    later_task: V3-I02
+  - id: search-aspects-ui
+    recipients:
+      - fixtures/prototype/ui_search_aspects.yaml
+    later_task: V3-W03
+  - id: rq-questions
+    recipients:
+      - fixtures/golden/real_116fz.yaml
+    later_task: V3-T03
+  - id: acceptance-checklist
+    recipients:
+      - fixtures/prototype/acceptance_checklist_v1.yaml
+    later_task: V3-T03
+  - id: context-card-prompt
+    recipients:
+      - src/neuro_reliability/llm/prompts/context_card_extract_v1.txt
+    later_task: V3-C05
+  - id: embedding-config
+    recipients:
+      - config/embedding/v3-initial.yaml
+    later_task: V3-X02
+  - id: notebooks
+    recipients:
+      - notebooks/v1/simple_normative_rag_prototype_v1.ipynb
+      - notebooks/v2/simple_normative_rag_prototype_v2_6.ipynb
+    later_task: V3-F03
+not_in_package:
+  - allow_dangerous_deserialization
+  - normalize_source
+  - google.colab
+  - FAISS.load_local

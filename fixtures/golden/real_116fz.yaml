@@ -1,0 +1,72 @@
+# Заготовка реальной выборки по 116-ФЗ.
+# Вопросы — дословные формулировки прототипа v1.
+# Ответы прототипа не эталон: положения размечает эксперт.
+schema_version: real-corpus-questions-v1
+expert_markup: pending
+document:
+  family: FZ
+  designation_hint: 116-ФЗ
+  edition_label: с изменениями на 4 августа 2026 года
+questions:
+  - id: RQ-01
+    source: v1 decompose_query example
+    category: normative
+    question: >
+      Какие виды деятельности относятся к промышленной
+      безопасности и какие из них подлежат лицензированию?
+    expected_provisions: null
+    expected_gaps: null
+    pipeline_expectation:
+      status: partial
+      reason: >
+        Ответ называет пробел и не достраивает перечень
+        лицензируемых видов. Регрессия V3-Q07.
+  - id: RQ-02
+    source: v1 ask_rag example 1
+    category: normative
+    question: >
+      Какие виды деятельности в области промышленной
+      безопасности перечислены в документе?
+    expected_provisions: null
+    expected_gaps: null
+  - id: RQ-03
+    source: v1 ask_rag example 2
+    category: normative
+    question: >
+      Как классифицируются опасные производственные
+      объекты в документе?
+    expected_provisions: null
+    expected_gaps: null
+  - id: RQ-04
+    source: v1 ask_rag example 3
+    category: normative
+    question: >
+      Как должны эксплуатироваться опасные
+      производственные объекты согласно документу?
+    expected_provisions: null
+    expected_gaps: null
+  - id: RQ-05
+    source: v1 ask_rag example 4
+    category: normative
+    question: >
+      Какие мероприятия должны проводиться с опасными
+      производственными объектами для их безопасной
+      эксплуатации?
+    expected_provisions: null
+    expected_gaps: null
+  - id: RQ-06
+    source: v1 ask_rag example 5
+    category: table
+    question: >
+      К какому классу опасности относится техническое
+      устройство, использующее акрилонитрин?
+    prototype_spelling: акрилонитрин
+    document_spelling: акрилонитрил
+    locus:
+      appendix: "2"
+      table: "1"
+    evaluation: >
+      В v3 ответ идёт по тексту таблицы с пометкой
+      производного текста. Полная проверка ячейки — в v7.
+    expected_provisions: null
+    expected_gaps: null

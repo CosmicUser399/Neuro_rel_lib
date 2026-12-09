@@ -1,0 +1,10 @@
+# Стартовая конфигурация эмбеддингов v3.
+# Имя модели из прототипов. Ревизия поставки открыта (ОР-04).
+embedding_configuration_id: EC-V3-INITIAL
+provider: openai
+model: text-embedding-3-large
+model_revision: null
+dimensions: 3072
+distance: cosine
+preprocessing_revision: v3-initial
+prototype_distance_not_transferred: faiss_l2

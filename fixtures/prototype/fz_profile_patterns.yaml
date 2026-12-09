@@ -1,0 +1,22 @@
+# Регулярные выражения парсера v2. Это правила профиля FZ,
+# а не код разбора. Получатель: profiles/fz.json, V3-I04.
+# Родство v2 (16_1 как ребёнок 16, 2_1 как ребёнок 2)
+# не переносится, см. РД-26 и expected_tree.yaml.
+origin: simple_normative_rag_prototype_v2 parse_normative_document
+task: V3-I04
+patterns:
+  chapter: '(?i)^ГЛАВА\s+([IVXLCDM]+|\d+)\b\.?\s*(.*)'
+  article: '(?i)^СТАТЬЯ\s+(\d+(?:_\d+)?)\s*\.?\s*(.*)'
+  appendix: '(?i)^ПРИЛОЖЕНИЕ\s+(?:N\s*)?(\d+|[А-ЯA-Z])\b\.?\s*(.*)'
+  clause: '^(\d{1,3}(?:_\d+)?)\.\s+(.*)$'
+  clause_in_article_heading: '^(.*?)\s+(\d{1,3}(?:_\d+)?)\.\s+(.*)$'
+  inline_appendix: '\bПриложение\s+(?:N\s*)?(\d+|[А-ЯA-Z])\b'
+inline_title_window_lines: 8
+inline_title_rule: >
+  «Приложение N» в конце редакционного примечания принимается,
+  если в пределах восьми следующих строк есть заголовок
+  прописными не короче пяти букв.
+not_transferred:
+  - normalize_source
+  - parent_article_id для номера с подчёркиванием
+  - группировка пункта 2_1 внутрь пункта 2

@@ -84,6 +84,8 @@ def test_pre_commit_scans_secrets() -> None:
     assert "id: detect-secrets" in text
     assert "id: detect-private-key" in text
     assert "id: nbstripout" in text
+    assert "id: ruff-check" in text
+    assert "exclude: ^notebooks/" in text
 
 
 def test_qdrant_image_is_pinned() -> None:
