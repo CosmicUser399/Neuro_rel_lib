@@ -1,0 +1,83 @@
+schema_version: operator-manifest-v1
+document_key: SYN-D4
+document_type: OTHER
+original_designation: "СИНТ-ОГР-04"
+identity_authority: synthetic.registry
+registry_identifier: SYN-D4
+edition_key: "1"
+edition_label: "редакция 1"
+language: ru
+parser_profile:
+  profile_id: GENERIC
+  profile_version: "1"
+extraction:
+  extractor: LlamaParse
+  extractor_version: synthetic-build
+  configuration_file: fixtures/synthetic/extractor-config.txt
+  configuration_sha256: "41719d5f407349e25b677914a5418ca669dcf113a9496bc36dd00406195af2c7"  # pragma: allowlist secret
+passport:
+  titles:
+    - language: ru
+      text: "Ограниченные правила контура"
+      locator: loc-title
+  abstracts: []
+  scope:
+    - language: ru
+      text: "Правила описывают закрытый контур К-9."
+      locator: loc-scope
+dates:
+  effective_date:
+    year: 2032
+date_evidence:
+  effective_date: loc-effective
+edition_evidence:
+  - loc-edition
+status_assertions: []
+locators:
+  - locator_id: loc-title
+    artifact: source.md
+    selector: {kind: text}
+    quote: "Ограниченные правила контура"
+  - locator_id: loc-scope
+    artifact: source.md
+    selector: {kind: text}
+    quote: "Правила описывают закрытый контур К-9."
+  - locator_id: loc-edition
+    artifact: source.md
+    selector: {kind: text}
+    quote: "СИНТ-ОГР-04 (редакция 1)"
+  - locator_id: loc-effective
+    artifact: source.md
+    selector: {kind: text}
+    quote: "Вступает в силу в 2032 году."
+  - locator_id: loc-threshold
+    artifact: source.md
+    selector: {kind: text}
+    quote: "Закрытый порог контура К-9 составляет 9,9 мм/с."
+artifacts:
+  - path: original.pdf
+    kind: original
+    format: pdf
+    media_type: application/pdf
+    sha256: "8673d06456f22b86cf10cc6b1a5bdd9de943526b7848574bfae9c4789a4e38c5"  # pragma: allowlist secret
+    byte_size: 2293
+    registered_at: "2026-12-08T09:00:00Z"
+  - path: source.md
+    kind: extraction_output
+    derivation_role: primary
+    format: md
+    media_type: text/markdown
+    encoding: utf-8
+    sha256: "1c0c858bd2c2cd29700a18ef32fa2429d70065f79edfbdc1a9534feb41d2e773"  # pragma: allowlist secret
+    byte_size: 323
+    registered_at: "2026-12-08T09:00:00Z"
+access:
+  basis: "закрытый контур, манифест SYN-D4"
+  allow_storage: true
+  allow_extraction: true
+  send_to_provider: false
+  allow_indexing: false
+  show_fragment: false
+  audience_keys: [user-a, user-b]
+  status: confirmed
+  reviewed_at: "2026-12-08T09:00:00Z"

@@ -1,0 +1,107 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Count 1 /Kids [7 0 R] >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type0 /BaseFont /SynthIdentity /Encoding /Identity-H /DescendantFonts [4 0 R] /ToUnicode 6 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /CIDFontType2 /BaseFont /SynthIdentity /CIDSystemInfo << /Registry (Adobe) /Ordering (Identity) /Supplement 0 >> /FontDescriptor 5 0 R /DW 500 >>
+endobj
+5 0 obj
+<< /Type /FontDescriptor /FontName /SynthIdentity /Flags 32 /FontBBox [0 0 500 800] /ItalicAngle 0 /Ascent 800 /Descent -200 /CapHeight 700 /StemV 80 >>
+endobj
+6 0 obj
+<< /Length 838 >>
+stream
+/CIDInit /ProcSet findresource begin
+12 dict begin
+begincmap
+/CIDSystemInfo << /Registry (Adobe)
+/Ordering (UCS) /Supplement 0 >> def
+/CMapName /SynthIdentity def
+/CMapType 2 def
+1 begincodespacerange
+<0000> <FFFF>
+endcodespacerange
+37 beginbfchar
+<0020> <0020>
+<0028> <0028>
+<0029> <0029>
+<002D> <002D>
+<002E> <002E>
+<0030> <0030>
+<0031> <0031>
+<0032> <0032>
+<0033> <0033>
+<0041> <0041>
+<0043> <0043>
+<0045> <0045>
+<0048> <0048>
+<0049> <0049>
+<004E> <004E>
+<004F> <004F>
+<0053> <0053>
+<0054> <0054>
+<0059> <0059>
+<0061> <0061>
+<0062> <0062>
+<0063> <0063>
+<0064> <0064>
+<0065> <0065>
+<0068> <0068>
+<0069> <0069>
+<006C> <006C>
+<006D> <006D>
+<006E> <006E>
+<006F> <006F>
+<0070> <0070>
+<0071> <0071>
+<0072> <0072>
+<0073> <0073>
+<0074> <0074>
+<0075> <0075>
+<0078> <0078>
+endbfchar
+endcmap
+CMapName currentdict /CMap defineresource pop
+end
+end
+endstream
+endobj
+7 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 8 0 R /Resources << /Font << /F1 3 0 R >> >> >>
+endobj
+8 0 obj
+<< /Length 403 >>
+stream
+BT
+/F1 12 Tf
+48 800 Td
+16 TL
+<00530059004E005400480045005400490043002000490053004F0020003000330020002800650064006900740069006F006E002000320030003300320029> Tj
+T*
+<0041006E006E006500780020004100200063006C00610075007300650020003100200072006500710075006900720065007300200074006800650020006C006100620065006C002000530059004E0054002D004100310020006F006E0020007400680065002000730061006D0070006C0065002E> Tj
+ET
+endstream
+endobj
+xref
+0 9
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000121 00000 n 
+0000000259 00000 n 
+0000000444 00000 n 
+0000000612 00000 n 
+0000001500 00000 n 
+0000001626 00000 n 
+trailer
+<< /Size 9 /Root 1 0 R >>
+startxref
+2079
+%%EOF

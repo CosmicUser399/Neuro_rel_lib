@@ -1,0 +1,208 @@
+schema_version: operator-manifest-v1
+document_key: SYN-D1
+document_type: GOST_R
+original_designation: "ГОСТ Р СИНТ-01"
+identity_authority: synthetic.registry
+registry_identifier: SYN-D1
+edition_key: V1
+edition_label: "редакция V1"
+predecessor_edition_key: V0
+language: ru
+parser_profile:
+  profile_id: GOST_R
+  profile_version: "1"
+extraction:
+  extractor: LlamaParse
+  extractor_version: synthetic-build
+  configuration_file: fixtures/synthetic/extractor-config.txt
+  configuration_sha256: "41719d5f407349e25b677914a5418ca669dcf113a9496bc36dd00406195af2c7"  # pragma: allowlist secret
+passport:
+  titles:
+    - language: ru
+      text: "Синтетические правила контроля образцов"
+      locator: loc-title
+  abstracts:
+    - language: ru
+      text: >-
+        Синтетический союз стендов выпустил настоящие правила.
+      locator: loc-abstract
+  scope:
+    - language: ru
+      text: >-
+        Область применения: контроль образцов серии СИНТ на стенде.
+      locator: loc-scope
+  classification_codes:
+    - classification_system: OKS
+      code: "01.040.99"
+      locator: loc-oks
+dates:
+  revision_date:
+    year: 2032
+    month: 1
+    day: 15
+  publication_date:
+    year: 2032
+    month: 1
+    day: 15
+  effective_date:
+    year: 2032
+    month: 3
+    day: 1
+date_evidence:
+  revision_date: loc-bulletin
+  publication_date: loc-bulletin
+  effective_date: loc-effective
+edition_evidence:
+  - loc-edition
+  - loc-predecessor
+page_map: page-map.yaml
+change_notes:
+  - locator: loc-change
+    general_effective_date:
+      year: 2032
+      month: 3
+      day: 1
+    operations:
+      - order_index: 2
+        effective_date:
+          year: 2032
+          month: 4
+          day: 1
+        applicability_date:
+          year: 2032
+          month: 6
+          day: 1
+        applicability_conditions: "сосуды группы СИНТ-ГР"
+        effective_locator: loc-operation
+        applicability_locator: loc-applicability
+status_assertions:
+  - status: in_force
+    jurisdiction: SYNTH-J1
+    as_of_date:
+      year: 2032
+      month: 6
+      day: 1
+    observed_at: "2026-12-08T09:00:00Z"
+    locator: loc-status-in-force
+  - status: suspended
+    jurisdiction: SYNTH-J1
+    as_of_date:
+      year: 2032
+      month: 6
+      day: 1
+    observed_at: "2026-12-08T09:00:00Z"
+    locator: loc-status-suspended
+locators:
+  - locator_id: loc-title
+    artifact: source.md
+    selector: {kind: text}
+    quote: "Синтетические правила контроля образцов"
+  - locator_id: loc-abstract
+    artifact: source.md
+    selector: {kind: text}
+    quote: >-
+      Синтетический союз стендов выпустил настоящие правила.
+  - locator_id: loc-scope
+    artifact: source.md
+    selector: {kind: text}
+    quote: >-
+      Область применения: контроль образцов серии СИНТ на стенде.
+  - locator_id: loc-oks
+    artifact: source.md
+    selector: {kind: text}
+    quote: "ОКС 01.040.99"
+  - locator_id: loc-edition
+    artifact: source.md
+    selector: {kind: text}
+    quote: "ГОСТ Р СИНТ-01 (редакция V1)"
+  - locator_id: loc-predecessor
+    artifact: source.md
+    selector: {kind: text}
+    quote: "Настоящая редакция V1 заменяет редакцию V0."
+  - locator_id: loc-bulletin
+    artifact: source.md
+    selector: {kind: text}
+    quote: >-
+      синтетическом бюллетене № 2 от 15 января 2032 года
+  - locator_id: loc-effective
+    artifact: source.md
+    selector: {kind: text}
+    quote: >-
+      Общее вступление в силу установлено с 1 марта 2032 года.
+  - locator_id: loc-change
+    artifact: source.md
+    selector: {kind: text}
+    quote: >-
+      Изменение № 1 опубликовано в синтетическом бюллетене
+      № 2 от 15 января 2032 года. Общее вступление в силу
+      установлено с 1 марта 2032 года. За исключением
+      операции 2: добавление абзаца вступает в силу
+      с 1 апреля 2032 года и применяется к сосудам группы
+      СИНТ-ГР с 1 июня 2032 года.
+  - locator_id: loc-operation
+    artifact: source.md
+    selector: {kind: text}
+    quote: >-
+      добавление абзаца вступает в силу с 1 апреля 2032 года
+  - locator_id: loc-applicability
+    artifact: source.md
+    selector: {kind: text}
+    quote: >-
+      применяется к сосудам группы СИНТ-ГР с 1 июня 2032 года.
+  - locator_id: loc-status-in-force
+    artifact: source.md
+    selector: {kind: text}
+    quote: >-
+      Реестр SYNTH-J1 на 1 июня 2032 года называет
+      редакцию действующей.
+  - locator_id: loc-status-suspended
+    artifact: source.md
+    selector: {kind: text}
+    quote: >-
+      Реестр SYNTH-J1 на 1 июня 2032 года называет
+      редакцию приостановленной.
+  - locator_id: loc-threshold
+    artifact: original.pdf
+    selector:
+      kind: pdf
+      page_index: 0
+      printed_label: "1"
+    quote: >-
+      Порог виброскорости образца серии СИНТ
+      не превышает 3,6 мм/с.
+  - locator_id: loc-footnote
+    artifact: original.pdf
+    selector:
+      kind: pdf
+      page_index: 1
+      printed_label: "2"
+    quote: >-
+      Сноска 1. Коэффициент запаса 1,35 относится
+      только к сосудам группы СИНТ-ГР.
+artifacts:
+  - path: original.pdf
+    kind: original
+    format: pdf
+    media_type: application/pdf
+    sha256: "fcda5dbc346e864bc3339dcf6e19f8abc79d38165a96e384af655b7a0417b20c"  # pragma: allowlist secret
+    byte_size: 3031
+    registered_at: "2026-12-08T09:00:00Z"
+  - path: source.md
+    kind: extraction_output
+    derivation_role: primary
+    format: md
+    media_type: text/markdown
+    encoding: utf-8
+    sha256: "96ef4b592c4400d14fde5620482c7edcdbfada58ccb43da96792c27aed638656"  # pragma: allowlist secret
+    byte_size: 2362
+    registered_at: "2026-12-08T09:00:00Z"
+access:
+  basis: "открытый источник, манифест SYN-D1"
+  allow_storage: true
+  allow_extraction: true
+  send_to_provider: true
+  allow_indexing: true
+  show_fragment: true
+  audience_keys: [user-a, user-b]
+  status: confirmed
+  reviewed_at: "2026-12-08T09:00:00Z"

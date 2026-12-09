@@ -1,0 +1,108 @@
+schema_version: operator-manifest-v1
+document_key: SYN-D3
+document_type: ISO
+original_designation: "SYNTHETIC ISO 03"
+identity_authority: synthetic.registry
+registry_identifier: SYN-D3
+edition_key: "2032"
+edition_label: "edition 2032"
+language: en
+parser_profile:
+  profile_id: ISO
+  profile_version: "1"
+extraction:
+  extractor: LlamaParse
+  extractor_version: synthetic-build
+  configuration_file: fixtures/synthetic/extractor-config.txt
+  configuration_sha256: "41719d5f407349e25b677914a5418ca669dcf113a9496bc36dd00406195af2c7"  # pragma: allowlist secret
+passport:
+  titles:
+    - language: en
+      text: "Synthetic bench checks for sample series SYNT"
+      locator: loc-title
+  abstracts:
+    - language: en
+      text: "The Synthetic Bench Union prepared this document."
+      locator: loc-abstract
+  scope:
+    - language: en
+      text: "This document sets bench checks for sample series SYNT."
+      locator: loc-scope
+dates:
+  publication_date:
+    year: 2032
+    month: 2
+    day: 2
+  effective_date:
+    year: 2032
+    month: 5
+    day: 1
+date_evidence:
+  publication_date: loc-publication
+  effective_date: loc-effective
+edition_evidence:
+  - loc-edition
+status_assertions: []
+locators:
+  - locator_id: loc-title
+    artifact: source.md
+    selector: {kind: text}
+    quote: "Synthetic bench checks for sample series SYNT"
+  - locator_id: loc-abstract
+    artifact: source.md
+    selector: {kind: text}
+    quote: "The Synthetic Bench Union prepared this document."
+  - locator_id: loc-scope
+    artifact: source.md
+    selector: {kind: text}
+    quote: "This document sets bench checks for sample series SYNT."
+  - locator_id: loc-edition
+    artifact: source.md
+    selector: {kind: text}
+    quote: "SYNTHETIC ISO 03 (edition 2032)"
+  - locator_id: loc-publication
+    artifact: source.md
+    selector: {kind: text}
+    quote: "Published on 2 February 2032."
+  - locator_id: loc-effective
+    artifact: source.md
+    selector: {kind: text}
+    quote: "Effective on 1 May 2032."
+  - locator_id: loc-annex-a
+    artifact: source.md
+    selector: {kind: text}
+    quote: >-
+      Annex A clause 1 requires the label SYNT-A1 on the sample.
+  - locator_id: loc-annex-b
+    artifact: source.md
+    selector: {kind: text}
+    quote: >-
+      Annex B clause 1 records the note SYNT-B1
+      for information only.
+artifacts:
+  - path: original.pdf
+    kind: original
+    format: pdf
+    media_type: application/pdf
+    sha256: "7f1cae9b4fd296e25ca62767fe45fd8c8819cd9d1feb7c8022f0855c4d9e5d19"  # pragma: allowlist secret
+    byte_size: 2323
+    registered_at: "2026-12-08T09:00:00Z"
+  - path: source.md
+    kind: extraction_output
+    derivation_role: primary
+    format: md
+    media_type: text/markdown
+    encoding: utf-8
+    sha256: "bc0ae6bd62b49fbee79574f68ff6c4e206828b733fc6f443874939c7a4c1d700"  # pragma: allowlist secret
+    byte_size: 508
+    registered_at: "2026-12-08T09:00:00Z"
+access:
+  basis: "открытый источник, манифест SYN-D3"
+  allow_storage: true
+  allow_extraction: true
+  send_to_provider: true
+  allow_indexing: true
+  show_fragment: true
+  audience_keys: [user-a, user-b]
+  status: confirmed
+  reviewed_at: "2026-12-08T09:00:00Z"

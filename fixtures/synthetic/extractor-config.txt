@@ -1,0 +1,3 @@
+extractor=LlamaParse
+extractor_version=synthetic-build
+mode=synthetic

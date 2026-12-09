@@ -1,0 +1,154 @@
+schema_version: operator-manifest-v1
+document_key: SYN-D2
+document_type: FZ
+original_designation: "СИНТ-ФЗ-02"
+identity_authority: synthetic.registry
+registry_identifier: SYN-D2
+edition_key: "2032-06-01"
+edition_label: "с изменениями на 1 июня 2032 года"
+language: ru
+parser_profile:
+  profile_id: FZ
+  profile_version: "1"
+extraction:
+  extractor: LlamaParse
+  extractor_version: synthetic-build
+  configuration_file: fixtures/synthetic/extractor-config.txt
+  configuration_sha256: "41719d5f407349e25b677914a5418ca669dcf113a9496bc36dd00406195af2c7"  # pragma: allowlist secret
+passport:
+  titles:
+    - language: ru
+      text: "О СИНТЕТИЧЕСКОМ КОНТРОЛЕ СТЕНДОВЫХ УСТАНОВОК"
+      locator: loc-title
+  abstracts:
+    - language: ru
+      text: "Синтетический закон задаёт учёт журнала Ж-16."
+      locator: loc-abstract
+  scope:
+    - language: ru
+      text: "Область документа: стендовые установки серии СИНТ."
+      locator: loc-scope
+dates:
+  adoption_date:
+    year: 2032
+    month: 1
+    day: 12
+date_evidence:
+  adoption_date: loc-adoption
+edition_evidence:
+  - loc-edition
+change_notes:
+  - locator: loc-dual
+    operations:
+      - order_index: 1
+        effective_date:
+          year: 2032
+          month: 4
+          day: 1
+      - order_index: 2
+        effective_date:
+          year: 2032
+          month: 6
+          day: 1
+  - locator: loc-nodate
+    operations:
+      - order_index: 1
+        operation_type: modification
+  - locator: loc-until
+    applicability_date:
+      year: 2032
+      month: 7
+      day: 1
+    applicability_conditions: >-
+      не применяются до этой даты к установкам контура К-7
+status_assertions: []
+locators:
+  - locator_id: loc-title
+    artifact: source.md
+    selector: {kind: text}
+    quote: "О СИНТЕТИЧЕСКОМ КОНТРОЛЕ СТЕНДОВЫХ УСТАНОВОК"
+  - locator_id: loc-abstract
+    artifact: source.md
+    selector: {kind: text}
+    quote: "Синтетический закон задаёт учёт журнала Ж-16."
+  - locator_id: loc-scope
+    artifact: source.md
+    selector: {kind: text}
+    quote: "Область документа: стендовые установки серии СИНТ."
+  - locator_id: loc-designation
+    artifact: source.md
+    selector: {kind: text}
+    quote: "ОБОЗНАЧЕНИЕ: СИНТ-ФЗ-02"
+  - locator_id: loc-edition
+    artifact: source.md
+    selector: {kind: text}
+    quote: >-
+      Подзаголовок редакции: (с изменениями на 1 июня 2032 года)
+  - locator_id: loc-adoption
+    artifact: source.md
+    selector: {kind: text}
+    quote: "ДАТА ПРИНЯТИЯ: 12 января 2032 года"
+  - locator_id: loc-dual
+    artifact: source.md
+    selector: {kind: text}
+    quote: >-
+      (Пункт в редакции, введенной в действие с 1 апреля
+      2032 года <u>Синтетическим актом от 12 января 2032 года
+      N СИНТ-ИЗМ-02</u>; в редакции, введенной в действие
+      с 1 июня 2032 года <u>Синтетическим актом от 20 мая
+      2032 года N СИНТ-ИЗМ-05</u>. - См.
+  - locator_id: loc-nodate
+    artifact: source.md
+    selector: {kind: text}
+    quote: >-
+      (Пункт в редакции Синтетического акта от 12 января
+      2032 года N СИНТ-ИЗМ-02)
+  - locator_id: loc-until
+    artifact: source.md
+    selector: {kind: text}
+    quote: >-
+      Положения пункта 2 настоящей статьи не применяются
+      до 1 июля 2032 года к установкам контура К-7 — см.
+      <u>пункт 5 синтетического акта СИНТ-ОТСУТ-99</u>.
+artifacts:
+  - path: original.pdf
+    kind: original
+    format: pdf
+    media_type: application/pdf
+    sha256: "19e15215f470022b93bc954aa62d2f5039a7a685e81e8a5f0aa8d3d3dec051c0"  # pragma: allowlist secret
+    byte_size: 3550
+    registered_at: "2026-12-08T09:00:00Z"
+  - path: source.md
+    kind: extraction_output
+    derivation_role: primary
+    format: md
+    media_type: text/markdown
+    encoding: utf-8
+    sha256: "79f16afceb77cf170e88007664028e04946f9d25ef713c57fe281dcf746bf9b4"  # pragma: allowlist secret
+    byte_size: 9698
+    registered_at: "2026-12-08T09:00:00Z"
+  - path: source.txt
+    kind: extraction_output
+    derivation_role: cross_check
+    format: txt
+    media_type: text/plain
+    encoding: utf-8
+    sha256: "54890a9cf62d185e41b3b6fa268d2b62865c2a1816769a0bf6db846e00c428e1"  # pragma: allowlist secret
+    byte_size: 6760
+    registered_at: "2026-12-08T09:00:00Z"
+negative_fixtures:
+  - path: original-shifted.pdf
+    purpose: page_label_shift_one
+    expect: reject_page_alignment
+    sha256: "c09f3f266f52c1d37cec211d21990df7160073eb43c466f1d2f007cd0abf2beb"  # pragma: allowlist secret
+    byte_size: 3764
+access:
+  basis: "открытый источник, манифест SYN-D2"
+  allow_storage: true
+  allow_extraction: true
+  send_to_provider: true
+  allow_indexing: true
+  show_fragment: true
+  audience_keys: [user-a, user-b]
+  status: confirmed
+  reviewed_at: "2026-12-08T09:00:00Z"

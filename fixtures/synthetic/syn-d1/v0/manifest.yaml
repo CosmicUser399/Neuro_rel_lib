@@ -1,0 +1,132 @@
+schema_version: operator-manifest-v1
+document_key: SYN-D1
+document_type: GOST_R
+original_designation: "ГОСТ Р СИНТ-01"
+identity_authority: synthetic.registry
+registry_identifier: SYN-D1
+edition_key: V0
+edition_label: "редакция V0"
+language: ru
+parser_profile:
+  profile_id: GOST_R
+  profile_version: "1"
+extraction:
+  extractor: LlamaParse
+  extractor_version: synthetic-build
+  configuration_file: fixtures/synthetic/extractor-config.txt
+  configuration_sha256: "41719d5f407349e25b677914a5418ca669dcf113a9496bc36dd00406195af2c7"  # pragma: allowlist secret
+passport:
+  titles:
+    - language: ru
+      text: "Синтетические правила контроля образцов"
+      locator: loc-title
+  abstracts:
+    - language: ru
+      text: >-
+        Синтетический союз стендов выпустил настоящие правила.
+      locator: loc-abstract
+  scope:
+    - language: ru
+      text: >-
+        Область применения: контроль образцов серии СИНТ на стенде.
+      locator: loc-scope
+  classification_codes:
+    - classification_system: OKS
+      code: "01.040.99"
+      locator: loc-oks
+dates:
+  adoption_date:
+    year: 2031
+    month: 11
+    day: 15
+  publication_date:
+    year: 2031
+    month: 12
+    day: 1
+  effective_date:
+    year: 2032
+    month: 1
+    day: 1
+date_evidence:
+  adoption_date: loc-adoption
+  publication_date: loc-publication
+  effective_date: loc-effective
+edition_evidence:
+  - loc-edition
+status_assertions:
+  - status: in_force
+    jurisdiction: SYNTH-J1
+    as_of_date:
+      year: 2032
+      month: 1
+      day: 1
+    observed_at: "2026-12-08T09:00:00Z"
+    locator: loc-status
+locators:
+  - locator_id: loc-title
+    artifact: source.md
+    selector: {kind: text}
+    quote: "Синтетические правила контроля образцов"
+  - locator_id: loc-abstract
+    artifact: source.md
+    selector: {kind: text}
+    quote: >-
+      Синтетический союз стендов выпустил настоящие правила.
+  - locator_id: loc-scope
+    artifact: source.md
+    selector: {kind: text}
+    quote: >-
+      Область применения: контроль образцов серии СИНТ на стенде.
+  - locator_id: loc-oks
+    artifact: source.md
+    selector: {kind: text}
+    quote: "ОКС 01.040.99"
+  - locator_id: loc-edition
+    artifact: source.md
+    selector: {kind: text}
+    quote: "ГОСТ Р СИНТ-01 (редакция V0)"
+  - locator_id: loc-adoption
+    artifact: source.md
+    selector: {kind: text}
+    quote: "УТВЕРЖДЁН 15 ноября 2031 года."
+  - locator_id: loc-publication
+    artifact: source.md
+    selector: {kind: text}
+    quote: "ОПУБЛИКОВАН 1 декабря 2031 года."
+  - locator_id: loc-effective
+    artifact: source.md
+    selector: {kind: text}
+    quote: "ВВЕДЁН В ДЕЙСТВИЕ 1 января 2032 года."
+  - locator_id: loc-status
+    artifact: source.md
+    selector: {kind: text}
+    quote: >-
+      Реестр SYNTH-J1 на 1 января 2032 года называет
+      редакцию действующей.
+artifacts:
+  - path: original.pdf
+    kind: original
+    format: pdf
+    media_type: application/pdf
+    sha256: "d35768895d89d24b5b16a7917eda8c00fcbb6b9b5ead10061b759c8c5d750b11"  # pragma: allowlist secret
+    byte_size: 2365
+    registered_at: "2026-12-08T09:00:00Z"
+  - path: source.md
+    kind: extraction_output
+    derivation_role: primary
+    format: md
+    media_type: text/markdown
+    encoding: utf-8
+    sha256: "156226e3ea8bf5c797e87ca61fb0e0c0a6cbb8599cec8d558f42be049779ea93"  # pragma: allowlist secret
+    byte_size: 1860
+    registered_at: "2026-12-08T09:00:00Z"
+access:
+  basis: "открытый источник, манифест SYN-D1"
+  allow_storage: true
+  allow_extraction: true
+  send_to_provider: true
+  allow_indexing: true
+  show_fragment: true
+  audience_keys: [user-a, user-b]
+  status: confirmed
+  reviewed_at: "2026-12-08T09:00:00Z"

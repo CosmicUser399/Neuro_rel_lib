@@ -1,0 +1,81 @@
+schema_version: operator-manifest-v1
+document_key: SYN-D5
+document_type: OTHER
+original_designation: "СИНТ-ЛИЧ-05"
+identity_authority: synthetic.registry
+registry_identifier: SYN-D5
+edition_key: "1"
+edition_label: "редакция 1"
+language: ru
+parser_profile:
+  profile_id: GENERIC
+  profile_version: "1"
+extraction:
+  extractor: LlamaParse
+  extractor_version: synthetic-build
+  configuration_file: fixtures/synthetic/extractor-config.txt
+  configuration_sha256: "41719d5f407349e25b677914a5418ca669dcf113a9496bc36dd00406195af2c7"  # pragma: allowlist secret
+passport:
+  titles:
+    - language: ru
+      text: "Личный журнал контура"
+      locator: loc-title
+  abstracts: []
+  scope:
+    - language: ru
+      text: >-
+        Личный журнал серии СИНТ-ЛИЧ ведётся отдельно
+        от общего корпуса.
+      locator: loc-scope
+dates: {}
+date_evidence: {}
+edition_evidence:
+  - loc-edition
+status_assertions: []
+locators:
+  - locator_id: loc-title
+    artifact: source.md
+    selector: {kind: text}
+    quote: "Личный журнал контура"
+  - locator_id: loc-scope
+    artifact: source.md
+    selector: {kind: text}
+    quote: >-
+      Личный журнал серии СИНТ-ЛИЧ ведётся отдельно
+      от общего корпуса.
+  - locator_id: loc-edition
+    artifact: source.md
+    selector: {kind: text}
+    quote: "СИНТ-ЛИЧ-05 (редакция 1)"
+  - locator_id: loc-threshold
+    artifact: source.md
+    selector: {kind: text}
+    quote: >-
+      Личный порог контура серии СИНТ-ЛИЧ равен 1,1 мм/с.
+artifacts:
+  - path: original.pdf
+    kind: original
+    format: pdf
+    media_type: application/pdf
+    sha256: "550e4315c48ab69a686bae7ff6ad2afd1009dd737638c4fee9f81bbcd8a98b59"  # pragma: allowlist secret
+    byte_size: 2253
+    registered_at: "2026-12-08T09:00:00Z"
+  - path: source.md
+    kind: extraction_output
+    derivation_role: primary
+    format: md
+    media_type: text/markdown
+    encoding: utf-8
+    sha256: "19c6274592267c7138e91b349f0f8d5d35a0831afe54217aba06053a17319b29"  # pragma: allowlist secret
+    byte_size: 318
+    registered_at: "2026-12-08T09:00:00Z"
+access:
+  basis: "личный контур пользователя user-b, манифест SYN-D5"
+  allow_storage: true
+  allow_extraction: true
+  send_to_provider: true
+  allow_indexing: true
+  show_fragment: true
+  audience_keys: [user-b]
+  status: confirmed
+  reviewed_at: "2026-12-08T09:00:00Z"

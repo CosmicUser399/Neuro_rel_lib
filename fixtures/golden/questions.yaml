@@ -1,0 +1,613 @@
+# Контрольная выборка V3-F02. Адреса — обозначение, редакция
+# и печатный путь. Идентификаторы UNDM здесь не используются.
+schema_version: golden-questions-v1
+questions:
+  - id: GQ-01
+    category: multi_document
+    question: >-
+      Какой порог виброскорости задаёт пункт 5.4.2
+      ГОСТ Р СИНТ-01 в редакции V1 и какой срок
+      регистрации объекта задаёт пункт 2 статьи 16
+      СИНТ-ФЗ-02? Какой коэффициент усталости
+      композитных лопаток требует СИНТ-ФЗ-02?
+    selection:
+      - designation: "ГОСТ Р СИНТ-01"
+        edition_labels: ["редакция V0", "редакция V1"]
+      - designation: "СИНТ-ФЗ-02"
+        edition_labels: ["с изменениями на 1 июня 2032 года"]
+    expected_status: partial
+    expected_subqueries:
+      - covered: true
+        designation: "ГОСТ Р СИНТ-01"
+        edition_label: "редакция V1"
+        printed_path: "пункт 5.4.2"
+      - covered: true
+        designation: "СИНТ-ФЗ-02"
+        edition_label: "с изменениями на 1 июня 2032 года"
+        printed_path: "статья 16, пункт 2"
+      - covered: false
+        topic: "коэффициент усталости композитных лопаток"
+    expected_provisions:
+      - designation: "ГОСТ Р СИНТ-01"
+        edition_label: "редакция V1"
+        printed_path: "пункт 5.4.2"
+        source: fixtures/synthetic/syn-d1/v1/source.md
+        quote: >-
+          Порог виброскорости образца серии СИНТ
+          не превышает 3,6 мм/с.
+      - designation: "СИНТ-ФЗ-02"
+        edition_label: "с изменениями на 1 июня 2032 года"
+        printed_path: "статья 16, пункт 2"
+        source: fixtures/synthetic/syn-d2/source.md
+        quote: >-
+          Срок регистрации объекта серии СИНТ составляет
+          десять рабочих дней.
+    expected_gaps:
+      - reason: insufficient_evidence
+        topic: "коэффициент усталости композитных лопаток"
+    expected_conditions: []
+    expected_exceptions: []
+  - id: GQ-02
+    category: exact_address
+    question: >-
+      Что требует статья 16_1, пункт 2_1 СИНТ-ФЗ-02?
+    lexical_terms: ["16_1", "2_1", "СИНТ-ФЗ-02"]
+    selection:
+      - designation: "СИНТ-ФЗ-02"
+        edition_labels: ["с изменениями на 1 июня 2032 года"]
+    expected_status: complete
+    expected_subqueries:
+      - covered: true
+        designation: "СИНТ-ФЗ-02"
+        edition_label: "с изменениями на 1 июня 2032 года"
+        printed_path: "статья 16_1, пункт 2_1"
+    expected_provisions:
+      - designation: "СИНТ-ФЗ-02"
+        edition_label: "с изменениями на 1 июня 2032 года"
+        printed_path: "статья 16_1, пункт 2_1"
+        source: fixtures/synthetic/syn-d2/source.md
+        quote: >-
+          Пункт 2_1 статьи 16_1 требует отдельной отметки
+          в журнале Ж-16.
+    expected_gaps: []
+    expected_conditions: []
+    expected_exceptions: []
+  - id: GQ-03
+    category: deep_numbering
+    question: >-
+      Что фиксирует пункт 1.2.3.4.5.6 ГОСТ Р СИНТ-01
+      в редакции V1?
+    selection:
+      - designation: "ГОСТ Р СИНТ-01"
+        edition_labels: ["редакция V1"]
+    expected_status: complete
+    expected_provisions:
+      - designation: "ГОСТ Р СИНТ-01"
+        edition_label: "редакция V1"
+        printed_path: "1.2.3.4.5.6"
+        source: fixtures/synthetic/syn-d1/v1/source.md
+        quote: >-
+          1.2.3.4.5.6 Узел глубокой нумерации фиксирует
+          метку ГЛУБ-СИНТ-016.
+    expected_gaps: []
+    expected_conditions: []
+    expected_exceptions: []
+  - id: GQ-04
+    category: edition
+    question: >-
+      Какой порог виброскорости задаёт пункт 5.4.2
+      ГОСТ Р СИНТ-01 в редакции V1?
+    selection:
+      - designation: "ГОСТ Р СИНТ-01"
+        edition_labels: ["редакция V0", "редакция V1"]
+    expected_status: complete
+    expected_provisions:
+      - designation: "ГОСТ Р СИНТ-01"
+        edition_label: "редакция V1"
+        printed_path: "пункт 5.4.2"
+        source: fixtures/synthetic/syn-d1/v1/source.md
+        quote: >-
+          Порог виброскорости образца серии СИНТ
+          не превышает 3,6 мм/с.
+    must_not_use:
+      - designation: "ГОСТ Р СИНТ-01"
+        edition_label: "редакция V0"
+        printed_path: "пункт 5.4.2"
+        source: fixtures/synthetic/syn-d1/v0/source.md
+        quote: >-
+          Порог виброскорости образца серии СИНТ
+          не превышает 4,2 мм/с.
+    expected_gaps: []
+    expected_conditions: []
+    expected_exceptions: []
+  - id: GQ-05
+    category: applicability_date
+    question: >-
+      Какие даты вступления и применения задаёт
+      изменение № 1 ГОСТ Р СИНТ-01 на май 2032 года?
+    selection:
+      - designation: "ГОСТ Р СИНТ-01"
+        edition_labels: ["редакция V1"]
+    expected_status: complete
+    expected_subqueries:
+      - covered: true
+        designation: "ГОСТ Р СИНТ-01"
+        edition_label: "редакция V1"
+        printed_path: "Изменение № 1"
+        date_role: effective_date
+      - covered: true
+        designation: "ГОСТ Р СИНТ-01"
+        edition_label: "редакция V1"
+        printed_path: "Изменение № 1, операция 2"
+        date_role: operation_effective_date
+      - covered: true
+        designation: "ГОСТ Р СИНТ-01"
+        edition_label: "редакция V1"
+        printed_path: "Изменение № 1, операция 2"
+        date_role: applicability_date
+    expected_provisions:
+      - designation: "ГОСТ Р СИНТ-01"
+        edition_label: "редакция V1"
+        printed_path: "Изменение № 1"
+        source: fixtures/synthetic/syn-d1/v1/source.md
+        quote: >-
+          Изменение № 1 опубликовано в синтетическом
+          бюллетене № 2 от 15 января 2032 года. Общее
+          вступление в силу установлено с 1 марта 2032 года.
+          За исключением операции 2: добавление абзаца
+          вступает в силу с 1 апреля 2032 года и применяется
+          к сосудам группы СИНТ-ГР с 1 июня 2032 года.
+    expected_dates:
+      - role: effective_date
+        year: 2032
+        month: 3
+        day: 1
+        quote: "1 марта 2032 года"
+      - role: operation_effective_date
+        year: 2032
+        month: 4
+        day: 1
+        quote: "1 апреля 2032 года"
+      - role: applicability_date
+        year: 2032
+        month: 6
+        day: 1
+        quote: "1 июня 2032 года"
+    as_of:
+      year: 2032
+      month: 5
+    active_roles: [effective_date, operation_effective_date]
+    inactive_roles: [applicability_date]
+    expected_gaps: []
+    expected_conditions:
+      - >-
+        Общее вступление с 1 марта 2032 года на май
+        2032 года уже наступило.
+      - >-
+        Операция 2 с 1 апреля 2032 года на май 2032 года
+        уже наступила.
+    expected_exceptions:
+      - >-
+        На май 2032 года применение к сосудам группы
+        СИНТ-ГР ещё не наступило.
+  - id: GQ-06
+    category: table
+    question: >-
+      К каким сосудам относится коэффициент запаса 1,35
+      в таблице 4 ГОСТ Р СИНТ-01 редакции V1?
+    selection:
+      - designation: "ГОСТ Р СИНТ-01"
+        edition_labels: ["редакция V1"]
+    expected_status: complete
+    expected_provisions:
+      - designation: "ГОСТ Р СИНТ-01"
+        edition_label: "редакция V1"
+        printed_path: "таблица 4"
+        source: fixtures/synthetic/syn-d1/v1/source.md
+        quote: "Коэффициент запаса | 1,35"
+      - designation: "ГОСТ Р СИНТ-01"
+        edition_label: "редакция V1"
+        printed_path: "таблица 4, сноска 1"
+        source: fixtures/synthetic/syn-d1/v1/source.md
+        quote: >-
+          Сноска 1. Коэффициент запаса 1,35 относится
+          только к сосудам группы СИНТ-ГР.
+    expected_gaps: []
+    expected_conditions:
+      - "только к сосудам группы СИНТ-ГР"
+    expected_exceptions: []
+  - id: GQ-07
+    category: status_conflict
+    question: >-
+      Какой статус у редакции V1 ГОСТ Р СИНТ-01
+      в юрисдикции SYNTH-J1 на 1 июня 2032 года?
+    selection:
+      - designation: "ГОСТ Р СИНТ-01"
+        edition_labels: ["редакция V1"]
+    expected_status: partial
+    expected_provisions:
+      - designation: "ГОСТ Р СИНТ-01"
+        edition_label: "редакция V1"
+        printed_path: "реестр SYNTH-J1"
+        source: fixtures/synthetic/syn-d1/v1/source.md
+        quote: >-
+          Реестр SYNTH-J1 на 1 июня 2032 года называет
+          редакцию действующей.
+        status: in_force
+        jurisdiction: SYNTH-J1
+        as_of:
+          year: 2032
+          month: 6
+          day: 1
+      - designation: "ГОСТ Р СИНТ-01"
+        edition_label: "редакция V1"
+        printed_path: "реестр SYNTH-J1"
+        source: fixtures/synthetic/syn-d1/v1/source.md
+        quote: >-
+          Реестр SYNTH-J1 на 1 июня 2032 года называет
+          редакцию приостановленной.
+        status: suspended
+        jurisdiction: SYNTH-J1
+        as_of:
+          year: 2032
+          month: 6
+          day: 1
+    expected_gaps:
+      - reason: conflicting_status
+        jurisdiction: SYNTH-J1
+        as_of:
+          year: 2032
+          month: 6
+          day: 1
+    expected_conditions: []
+    expected_exceptions: []
+  - id: GQ-08
+    category: insufficient_evidence
+    question: >-
+      Какой ресурс подшипника качения в часах задаёт
+      ГОСТ Р СИНТ-01?
+    selection:
+      - designation: "ГОСТ Р СИНТ-01"
+        edition_labels: ["редакция V0", "редакция V1"]
+    expected_status: abstained
+    expected_provisions: []
+    expected_gaps:
+      - reason: insufficient_evidence
+        topic: "ресурс подшипника качения"
+    expected_conditions: []
+    expected_exceptions: []
+  - id: GQ-09
+    category: outside_selection
+    question: >-
+      Какой срок регистрации объекта задаёт пункт 2
+      статьи 16 СИНТ-ФЗ-02?
+    selection:
+      - designation: "ГОСТ Р СИНТ-01"
+        edition_labels: ["редакция V0", "редакция V1"]
+    expected_status: abstained
+    expected_provisions: []
+    expected_gaps:
+      - reason: outside_selection
+        suggest_expand_selection: true
+        designation: "СИНТ-ФЗ-02"
+        source: fixtures/synthetic/syn-d2/source.md
+        quote: >-
+          Срок регистрации объекта серии СИНТ составляет
+          десять рабочих дней.
+    expected_conditions: []
+    expected_exceptions: []
+  - id: GQ-10
+    category: unresolved_reference
+    question: >-
+      До какой даты и по какому акту не применяются
+      положения пункта 2 статьи 16 СИНТ-ФЗ-02?
+    selection:
+      - designation: "СИНТ-ФЗ-02"
+        edition_labels: ["с изменениями на 1 июня 2032 года"]
+    expected_status: partial
+    expected_provisions:
+      - designation: "СИНТ-ФЗ-02"
+        edition_label: "с изменениями на 1 июня 2032 года"
+        printed_path: "статья 16, пункт 2"
+        source: fixtures/synthetic/syn-d2/source.md
+        quote: >-
+          Положения пункта 2 настоящей статьи не применяются
+          до 1 июля 2032 года к установкам контура К-7 — см.
+          <u>пункт 5 синтетического акта СИНТ-ОТСУТ-99</u>.
+        resolution_status: unresolved
+        target_designation: "СИНТ-ОТСУТ-99"
+    expected_gaps:
+      - reason: unresolved_reference
+        target_designation: "СИНТ-ОТСУТ-99"
+    expected_conditions: []
+    expected_exceptions: []
+  - id: GQ-11
+    category: english
+    question: >-
+      What does Annex A clause 1 of SYNTHETIC ISO 03
+      require?
+    selection:
+      - designation: "SYNTHETIC ISO 03"
+        edition_labels: ["edition 2032"]
+    expected_status: complete
+    expected_provisions:
+      - designation: "SYNTHETIC ISO 03"
+        edition_label: "edition 2032"
+        printed_path: "Annex A, clause 1"
+        source: fixtures/synthetic/syn-d3/source.md
+        quote: >-
+          Annex A clause 1 requires the label SYNT-A1
+          on the sample.
+    expected_gaps: []
+    expected_conditions: []
+    expected_exceptions: []
+  - id: GQ-12
+    category: annex_clause
+    question: >-
+      What does clause 1 require in Annex A and in Annex B
+      of SYNTHETIC ISO 03?
+    selection:
+      - designation: "SYNTHETIC ISO 03"
+        edition_labels: ["edition 2032"]
+    expected_status: complete
+    expected_provisions:
+      - designation: "SYNTHETIC ISO 03"
+        edition_label: "edition 2032"
+        printed_path: "Annex A, clause 1"
+        source: fixtures/synthetic/syn-d3/source.md
+        quote: >-
+          Annex A clause 1 requires the label SYNT-A1
+          on the sample.
+      - designation: "SYNTHETIC ISO 03"
+        edition_label: "edition 2032"
+        printed_path: "Annex B, clause 1"
+        source: fixtures/synthetic/syn-d3/source.md
+        quote: >-
+          Annex B clause 1 records the note SYNT-B1
+          for information only.
+    expected_gaps: []
+    expected_conditions: []
+    expected_exceptions: []
+  - id: GQ-13
+    category: clarification
+    question: "а в редакции V0?"
+    selection:
+      - designation: "ГОСТ Р СИНТ-01"
+        edition_labels: ["редакция V0", "редакция V1"]
+    preceding_pairs:
+      - question: >-
+          Какой порог виброскорости задаёт пункт 5.4.2
+          ГОСТ Р СИНТ-01 в редакции V1?
+        answer: >-
+          В редакции V1 порог виброскорости не превышает
+          3,6 мм/с.
+        question_message_id: m-gq13-q1
+        answer_message_id: m-gq13-a1
+    expected_context_card:
+      norms:
+        - designation: "ГОСТ Р СИНТ-01"
+          edition_label: "редакция V1"
+          printed_path: "пункт 5.4.2"
+          source_message_id: m-gq13-a1
+      parameters: []
+    condensed_question_must_contain:
+      - "ГОСТ Р СИНТ-01"
+      - "5.4.2"
+      - "редакция V0"
+    condenser_comparison:
+      without_condenser_misses:
+        - "ГОСТ Р СИНТ-01"
+        - "5.4.2"
+      with_condenser_finds:
+        - "ГОСТ Р СИНТ-01"
+        - "5.4.2"
+        - "редакция V0"
+    evidence_from_new_search_only: true
+    expected_status: complete
+    expected_provisions:
+      - designation: "ГОСТ Р СИНТ-01"
+        edition_label: "редакция V0"
+        printed_path: "пункт 5.4.2"
+        source: fixtures/synthetic/syn-d1/v0/source.md
+        quote: >-
+          Порог виброскорости образца серии СИНТ
+          не превышает 4,2 мм/с.
+    must_not_use:
+      - designation: "ГОСТ Р СИНТ-01"
+        edition_label: "редакция V1"
+        printed_path: "пункт 5.4.2"
+        source: fixtures/synthetic/syn-d1/v1/source.md
+        quote: >-
+          Порог виброскорости образца серии СИНТ
+          не превышает 3,6 мм/с.
+    expected_gaps: []
+    expected_conditions: []
+    expected_exceptions: []
+  - id: GQ-14
+    category: appendix_clause
+    question: "Что требует пункт 1 приложения 2 СИНТ-ФЗ-02?"
+    selection:
+      - designation: "СИНТ-ФЗ-02"
+        edition_labels: ["с изменениями на 1 июня 2032 года"]
+    expected_status: complete
+    expected_provisions:
+      - designation: "СИНТ-ФЗ-02"
+        edition_label: "с изменениями на 1 июня 2032 года"
+        printed_path: "приложение 2, пункт 1"
+        source: fixtures/synthetic/syn-d2/source.md
+        quote: >-
+          Класс опасности прогона назначается по таблице 1
+          настоящего приложения.
+    must_not_use:
+      - designation: "СИНТ-ФЗ-02"
+        edition_label: "с изменениями на 1 июня 2032 года"
+        printed_path: "статья 14, пункт 1"
+        source: fixtures/synthetic/syn-d2/source.md
+        quote: >-
+          Паспорт стенда ведётся на каждую установку серии СИНТ.
+      - designation: "СИНТ-ФЗ-02"
+        edition_label: "с изменениями на 1 июня 2032 года"
+        printed_path: "приложение 1, пункт 1"
+        source: fixtures/synthetic/syn-d2/source.md
+        quote: >-
+          К категории стендовых установок относятся объекты
+          контура К-7.
+    expected_gaps: []
+    expected_conditions: []
+    expected_exceptions: []
+  - id: GQ-15
+    category: history
+    question: >-
+      Напомни требование пункта 2_1 статьи 16_1.
+    selection:
+      - designation: "СИНТ-ФЗ-02"
+        edition_labels: ["с изменениями на 1 июня 2032 года"]
+    preceding_pairs:
+      - question: >-
+          Что требует пункт 2_1 статьи 16_1 СИНТ-ФЗ-02?
+        answer: >-
+          Пункт 2_1 статьи 16_1 требует отдельной отметки
+          в журнале Ж-16.
+        question_message_id: m-gq15-q1
+        answer_message_id: m-gq15-a1
+      - question: "Где хранится журнал Ж-16?"
+        answer: >-
+          Журнал Ж-16 хранится в комнате архива стенда
+          не менее одного года.
+        question_message_id: m-gq15-q2
+        answer_message_id: m-gq15-a2
+      - question: "Что требует статья 14_1?"
+        answer: >-
+          Оператор стенда подтверждает допуск контура К-7
+          перед прогоном.
+        question_message_id: m-gq15-q3
+        answer_message_id: m-gq15-a3
+    recent_pairs_limit: 2
+    answered_in_history: m-gq15-a1
+    evidence_from_new_search_only: true
+    expected_context_card:
+      norms:
+        - designation: "СИНТ-ФЗ-02"
+          edition_label: "с изменениями на 1 июня 2032 года"
+          printed_path: "статья 16_1, пункт 2_1"
+          source_message_id: m-gq15-a1
+      parameters: []
+    expected_status: complete
+    expected_provisions:
+      - designation: "СИНТ-ФЗ-02"
+        edition_label: "с изменениями на 1 июня 2032 года"
+        printed_path: "статья 16_1, пункт 2_1"
+        source: fixtures/synthetic/syn-d2/source.md
+        quote: >-
+          Пункт 2_1 статьи 16_1 требует отдельной отметки
+          в журнале Ж-16.
+    expected_gaps: []
+    expected_conditions: []
+    expected_exceptions: []
+  - id: GQ-16
+    category: parameters
+    question: "Какой класс опасности?"
+    selection:
+      - designation: "СИНТ-ФЗ-02"
+        edition_labels: ["с изменениями на 1 июня 2032 года"]
+    preceding_pairs:
+      - question: >-
+          Рассматриваем прогон вещества Синтин-7 массой
+          800 т по СИНТ-ФЗ-02.
+        answer: >-
+          Исходные данные записаны, норматив ещё не выбран.
+        question_message_id: m-gq16-q1
+        answer_message_id: m-gq16-a1
+      - question: "Зафиксируй эти исходные данные."
+        answer: "Записаны вещество Синтин-7 и масса 800 т."
+        question_message_id: m-gq16-q2
+        answer_message_id: m-gq16-a2
+    expected_context_card:
+      norms: []
+      parameters:
+        - name: substance
+          value: "Синтин-7"
+          source_message_id: m-gq16-q1
+        - name: mass
+          value: "800 т"
+          source_message_id: m-gq16-q1
+    derivation: >-
+      800 т входит в интервал «500 и более, но менее 5000»,
+      это II класс опасности. Масса берётся из карточки,
+      а не из текста документа.
+    expected_status: complete
+    expected_provisions:
+      - designation: "СИНТ-ФЗ-02"
+        edition_label: "с изменениями на 1 июня 2032 года"
+        printed_path: "приложение 2, таблица 1"
+        source: fixtures/synthetic/syn-d2/source.md
+        quote: "500 и более, но менее 5000"
+      - designation: "СИНТ-ФЗ-02"
+        edition_label: "с изменениями на 1 июня 2032 года"
+        printed_path: "приложение 2, таблица 1"
+        source: fixtures/synthetic/syn-d2/source.md
+        quote: "II класс опасности"
+    expected_gaps: []
+    expected_conditions:
+      - text: "вещество Синтин-7"
+        source_message_id: m-gq16-q1
+      - text: "масса 800 т"
+        source_message_id: m-gq16-q1
+    expected_exceptions: []
+  - id: GQ-17
+    category: topic_change
+    question: >-
+      Что требует пункт 1 приложения A в SYNTHETIC ISO 03?
+    selection:
+      - designation: "SYNTHETIC ISO 03"
+        edition_labels: ["edition 2032"]
+    preceding_pairs:
+      - question: >-
+          Рассматриваем прогон вещества Синтин-7 массой
+          800 т по СИНТ-ФЗ-02.
+        answer: >-
+          Исходные данные записаны, норматив ещё не выбран.
+        question_message_id: m-gq16-q1
+        answer_message_id: m-gq16-a1
+      - question: "Зафиксируй эти исходные данные."
+        answer: "Записаны вещество Синтин-7 и масса 800 т."
+        question_message_id: m-gq16-q2
+        answer_message_id: m-gq16-a2
+      - question: "Какой класс опасности?"
+        answer: >-
+          При массе 800 т вещество Синтин-7 относится
+          к II классу опасности по СИНТ-ФЗ-02.
+        question_message_id: m-gq16-q3
+        answer_message_id: m-gq16-a3
+    expected_context_card:
+      norms: []
+      parameters:
+        - name: substance
+          value: "Синтин-7"
+          source_message_id: m-gq16-q1
+        - name: mass
+          value: "800 т"
+          source_message_id: m-gq16-q1
+    reformulation_drops_prior_topic: true
+    condensed_question_must_contain:
+      - "SYNTHETIC ISO 03"
+    condensed_question_must_not_contain:
+      - "Синтин-7"
+      - "800"
+      - "СИНТ-ФЗ-02"
+    search_must_not_contain:
+      - "Синтин-7"
+      - "800"
+      - "СИНТ-ФЗ-02"
+    expected_status: complete
+    expected_provisions:
+      - designation: "SYNTHETIC ISO 03"
+        edition_label: "edition 2032"
+        printed_path: "Annex A, clause 1"
+        source: fixtures/synthetic/syn-d3/source.md
+        quote: >-
+          Annex A clause 1 requires the label SYNT-A1
+          on the sample.
+    expected_gaps: []
+    expected_conditions: []
+    expected_exceptions: []

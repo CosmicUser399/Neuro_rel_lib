@@ -315,7 +315,10 @@ def test_fixtures_do_not_carry_law_body() -> None:
     for folder in paths:
         for path in folder.rglob("*"):
             if path.is_file():
-                text = path.read_text(encoding="utf-8")
+                text = path.read_bytes().decode(
+                    "utf-8",
+                    errors="replace",
+                )
                 assert _BODY not in text
 
 

@@ -1,0 +1,110 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Count 1 /Kids [7 0 R] >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type0 /BaseFont /SynthIdentity /Encoding /Identity-H /DescendantFonts [4 0 R] /ToUnicode 6 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /CIDFontType2 /BaseFont /SynthIdentity /CIDSystemInfo << /Registry (Adobe) /Ordering (Identity) /Supplement 0 >> /FontDescriptor 5 0 R /DW 500 >>
+endobj
+5 0 obj
+<< /Type /FontDescriptor /FontName /SynthIdentity /Flags 32 /FontBBox [0 0 500 800] /ItalicAngle 0 /Ascent 800 /Descent -200 /CapHeight 700 /StemV 80 >>
+endobj
+6 0 obj
+<< /Length 880 >>
+stream
+/CIDInit /ProcSet findresource begin
+12 dict begin
+begincmap
+/CIDSystemInfo << /Registry (Adobe)
+/Ordering (UCS) /Supplement 0 >> def
+/CMapName /SynthIdentity def
+/CMapType 2 def
+1 begincodespacerange
+<0000> <FFFF>
+endcodespacerange
+40 beginbfchar
+<0020> <0020>
+<0028> <0028>
+<0029> <0029>
+<002C> <002C>
+<002D> <002D>
+<002E> <002E>
+<002F> <002F>
+<0030> <0030>
+<0031> <0031>
+<0032> <0032>
+<0034> <0034>
+<0056> <0056>
+<0413> <0413>
+<0418> <0418>
+<041D> <041D>
+<041E> <041E>
+<041F> <041F>
+<0420> <0420>
+<0421> <0421>
+<0422> <0422>
+<0430> <0430>
+<0431> <0431>
+<0432> <0432>
+<0433> <0433>
+<0434> <0434>
+<0435> <0435>
+<0437> <0437>
+<0438> <0438>
+<043A> <043A>
+<043C> <043C>
+<043D> <043D>
+<043E> <043E>
+<043F> <043F>
+<0440> <0440>
+<0441> <0441>
+<0442> <0442>
+<0446> <0446>
+<0448> <0448>
+<044B> <044B>
+<044F> <044F>
+endbfchar
+endcmap
+CMapName currentdict /CMap defineresource pop
+end
+end
+endstream
+endobj
+7 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 8 0 R /Resources << /Font << /F1 3 0 R >> >> >>
+endobj
+8 0 obj
+<< /Length 403 >>
+stream
+BT
+/F1 12 Tf
+48 800 Td
+16 TL
+<0413041E0421042200200420002004210418041D0422002D00300031002000280440043504340430043A04460438044F0020005600300029> Tj
+T*
+<041F043E0440043E043300200432043804310440043E0441043A043E0440043E0441044204380020043E043104400430043704460430002004410435044004380438002004210418041D04220020043D04350020043F044004350432044B044804300435044200200034002C00320020043C043C002F0441002E> Tj
+ET
+endstream
+endobj
+xref
+0 9
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000121 00000 n 
+0000000259 00000 n 
+0000000444 00000 n 
+0000000612 00000 n 
+0000001542 00000 n 
+0000001668 00000 n 
+trailer
+<< /Size 9 /Root 1 0 R >>
+startxref
+2121
+%%EOF
