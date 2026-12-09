@@ -1,0 +1,2443 @@
+{
+  "components": {
+    "schemas": {
+      "AcceptedQuery": {
+        "additionalProperties": false,
+        "description": "Принятый вопрос и ещё не готовый ответ. Код HTTP — 202.",
+        "properties": {
+          "answer": {
+            "$ref": "#/components/schemas/Message"
+          },
+          "question": {
+            "$ref": "#/components/schemas/Message"
+          }
+        },
+        "required": [
+          "question",
+          "answer"
+        ],
+        "title": "AcceptedQuery",
+        "type": "object"
+      },
+      "AnswerPayload": {
+        "additionalProperties": false,
+        "description": "Ответ сервиса запросов.\n\nХранит формулировку, по которой шёл поиск.\n\nclarification зарезервирован до v9 и в сообщение чата не пишется.",
+        "properties": {
+          "answer_id": {
+            "title": "Answer Id",
+            "type": "string"
+          },
+          "citations": {
+            "items": {
+              "$ref": "#/components/schemas/Citation"
+            },
+            "title": "Citations",
+            "type": "array"
+          },
+          "claims": {
+            "items": {
+              "$ref": "#/components/schemas/Claim"
+            },
+            "title": "Claims",
+            "type": "array"
+          },
+          "condensed_query": {
+            "$ref": "#/components/schemas/CondensedQuery"
+          },
+          "corpus_snapshot_id": {
+            "title": "Corpus Snapshot Id",
+            "type": "string"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/Evidence"
+            },
+            "title": "Evidence",
+            "type": "array"
+          },
+          "gaps": {
+            "items": {
+              "$ref": "#/components/schemas/Gap"
+            },
+            "title": "Gaps",
+            "type": "array"
+          },
+          "sections": {
+            "items": {
+              "$ref": "#/components/schemas/AnswerSection"
+            },
+            "title": "Sections",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "complete",
+              "partial",
+              "abstained",
+              "clarification",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "version_scope": {
+            "$ref": "#/components/schemas/VersionScope"
+          }
+        },
+        "required": [
+          "answer_id",
+          "status",
+          "condensed_query",
+          "version_scope",
+          "corpus_snapshot_id"
+        ],
+        "title": "AnswerPayload",
+        "type": "object"
+      },
+      "AnswerSection": {
+        "additionalProperties": false,
+        "description": "Непустой раздел шаблона ответа.",
+        "properties": {
+          "claim_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Claim Ids",
+            "type": "array"
+          },
+          "kind": {
+            "enum": [
+              "summary",
+              "requirements",
+              "elaboration",
+              "methods",
+              "formulas",
+              "tables_and_values",
+              "limitations",
+              "comparison",
+              "edition_changes",
+              "sources"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "text"
+        ],
+        "title": "AnswerSection",
+        "type": "object"
+      },
+      "CatalogEdition": {
+        "additionalProperties": false,
+        "description": "Редакция в каталоге. Пустая метка значит «не установлена».",
+        "properties": {
+          "edition_label": {
+            "title": "Edition Label",
+            "type": "string"
+          },
+          "version_id": {
+            "title": "Version Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "version_id"
+        ],
+        "title": "CatalogEdition",
+        "type": "object"
+      },
+      "CatalogEntry": {
+        "additionalProperties": false,
+        "description": "Документ, у которого есть допущенная опубликованная редакция.",
+        "properties": {
+          "designation": {
+            "title": "Designation",
+            "type": "string"
+          },
+          "document_id": {
+            "title": "Document Id",
+            "type": "string"
+          },
+          "document_type": {
+            "enum": [
+              "GOST",
+              "GOST_R",
+              "ISO",
+              "API",
+              "FZ",
+              "FNP",
+              "MU",
+              "PB",
+              "RB",
+              "SA",
+              "OTHER",
+              "UNKNOWN"
+            ],
+            "title": "Document Type",
+            "type": "string"
+          },
+          "editions": {
+            "items": {
+              "$ref": "#/components/schemas/CatalogEdition"
+            },
+            "minItems": 1,
+            "title": "Editions",
+            "type": "array"
+          },
+          "languages": {
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Languages",
+            "type": "array"
+          },
+          "restricted": {
+            "title": "Restricted",
+            "type": "boolean"
+          },
+          "show_fragment": {
+            "title": "Show Fragment",
+            "type": "boolean"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "document_id",
+          "designation",
+          "title",
+          "document_type",
+          "languages",
+          "editions",
+          "restricted",
+          "show_fragment"
+        ],
+        "title": "CatalogEntry",
+        "type": "object"
+      },
+      "Chat": {
+        "additionalProperties": false,
+        "description": "Чат владельца. Чужой и удалённый для чтения недоступны.",
+        "properties": {
+          "chat_id": {
+            "title": "Chat Id",
+            "type": "string"
+          },
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "deleted_at": {
+            "title": "Deleted At",
+            "type": "string"
+          },
+          "owner_user_id": {
+            "title": "Owner User Id",
+            "type": "string"
+          },
+          "selection_revision": {
+            "minimum": 1.0,
+            "title": "Selection Revision",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "updated_at": {
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "chat_id",
+          "owner_user_id",
+          "title",
+          "created_at",
+          "updated_at",
+          "selection_revision"
+        ],
+        "title": "Chat",
+        "type": "object"
+      },
+      "Citation": {
+        "additionalProperties": false,
+        "description": "Карточка источника. evidence_id принадлежит тому же ответу.",
+        "properties": {
+          "citation_id": {
+            "title": "Citation Id",
+            "type": "string"
+          },
+          "designation": {
+            "title": "Designation",
+            "type": "string"
+          },
+          "edition_label": {
+            "title": "Edition Label",
+            "type": "string"
+          },
+          "evidence_id": {
+            "title": "Evidence Id",
+            "type": "string"
+          },
+          "locator_label": {
+            "title": "Locator Label",
+            "type": "string"
+          },
+          "printed_path": {
+            "title": "Printed Path",
+            "type": "string"
+          }
+        },
+        "required": [
+          "citation_id",
+          "evidence_id",
+          "designation",
+          "printed_path",
+          "locator_label"
+        ],
+        "title": "Citation",
+        "type": "object"
+      },
+      "Claim": {
+        "additionalProperties": false,
+        "description": "Проверяемое утверждение с опорой на Evidence этого запроса.",
+        "properties": {
+          "claim_id": {
+            "title": "Claim Id",
+            "type": "string"
+          },
+          "claim_kind": {
+            "enum": [
+              "direct_requirement",
+              "analytical_inference"
+            ],
+            "title": "Claim Kind",
+            "type": "string"
+          },
+          "conditions": {
+            "title": "Conditions",
+            "type": "string"
+          },
+          "conflicting_evidence_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Conflicting Evidence Ids",
+            "type": "array"
+          },
+          "statement": {
+            "title": "Statement",
+            "type": "string"
+          },
+          "subquery_id": {
+            "title": "Subquery Id",
+            "type": "string"
+          },
+          "supporting_evidence_ids": {
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Supporting Evidence Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "claim_id",
+          "subquery_id",
+          "statement",
+          "claim_kind",
+          "supporting_evidence_ids"
+        ],
+        "title": "Claim",
+        "type": "object"
+      },
+      "CondensedQuery": {
+        "additionalProperties": false,
+        "description": "Самостоятельная формулировка вопроса и 1–5 аспектов.\n\nlexical_terms пишутся в трассу. В поиск BM25 они идут с v4.",
+        "properties": {
+          "answered_in_history": {
+            "title": "Answered In History",
+            "type": "string"
+          },
+          "condensed_question": {
+            "title": "Condensed Question",
+            "type": "string"
+          },
+          "subqueries": {
+            "items": {
+              "$ref": "#/components/schemas/SubQuery"
+            },
+            "maxItems": 5,
+            "minItems": 1,
+            "title": "Subqueries",
+            "type": "array"
+          }
+        },
+        "required": [
+          "condensed_question",
+          "subqueries"
+        ],
+        "title": "CondensedQuery",
+        "type": "object"
+      },
+      "ContextCard": {
+        "additionalProperties": false,
+        "description": "Ревизия карточки. Следующий вопрос читает последнюю готовую.\n\nКарточка не является доказательством. Нормативное\nутверждение опирается только на Evidence этого запроса.",
+        "properties": {
+          "boundary_message_id": {
+            "title": "Boundary Message Id",
+            "type": "string"
+          },
+          "chat_id": {
+            "title": "Chat Id",
+            "type": "string"
+          },
+          "constraints": {
+            "items": {
+              "$ref": "#/components/schemas/ContextConstraint"
+            },
+            "title": "Constraints",
+            "type": "array"
+          },
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "extractor_version": {
+            "title": "Extractor Version",
+            "type": "string"
+          },
+          "norms": {
+            "items": {
+              "$ref": "#/components/schemas/ContextNorm"
+            },
+            "title": "Norms",
+            "type": "array"
+          },
+          "open_questions": {
+            "items": {
+              "$ref": "#/components/schemas/ContextOpenQuestion"
+            },
+            "title": "Open Questions",
+            "type": "array"
+          },
+          "parameters": {
+            "items": {
+              "$ref": "#/components/schemas/ContextParameter"
+            },
+            "title": "Parameters",
+            "type": "array"
+          },
+          "revision": {
+            "minimum": 1.0,
+            "title": "Revision",
+            "type": "integer"
+          },
+          "schema_version": {
+            "title": "Schema Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "chat_id",
+          "revision",
+          "boundary_message_id",
+          "schema_version",
+          "extractor_version",
+          "created_at"
+        ],
+        "title": "ContextCard",
+        "type": "object"
+      },
+      "ContextConstraint": {
+        "additionalProperties": false,
+        "description": "Ограничение словами пользователя.",
+        "properties": {
+          "source_message_id": {
+            "title": "Source Message Id",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "source_message_id"
+        ],
+        "title": "ContextConstraint",
+        "type": "object"
+      },
+      "ContextNorm": {
+        "additionalProperties": false,
+        "description": "Норматив карточки, собранный из ответа без модели.",
+        "properties": {
+          "designation": {
+            "title": "Designation",
+            "type": "string"
+          },
+          "document_id": {
+            "title": "Document Id",
+            "type": "string"
+          },
+          "element_id": {
+            "title": "Element Id",
+            "type": "string"
+          },
+          "printed_path": {
+            "title": "Printed Path",
+            "type": "string"
+          },
+          "source_message_id": {
+            "title": "Source Message Id",
+            "type": "string"
+          },
+          "version_id": {
+            "title": "Version Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "designation",
+          "source_message_id"
+        ],
+        "title": "ContextNorm",
+        "type": "object"
+      },
+      "ContextOpenQuestion": {
+        "additionalProperties": false,
+        "description": "Пробел прежнего ответа.",
+        "properties": {
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "source_message_id": {
+            "title": "Source Message Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "description",
+          "source_message_id"
+        ],
+        "title": "ContextOpenQuestion",
+        "type": "object"
+      },
+      "ContextParameter": {
+        "additionalProperties": false,
+        "description": "Параметр среды из текста вопроса пользователя.",
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "source_message_id": {
+            "title": "Source Message Id",
+            "type": "string"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "value",
+          "source_message_id"
+        ],
+        "title": "ContextParameter",
+        "type": "object"
+      },
+      "CreateChat": {
+        "additionalProperties": false,
+        "description": "Создание чата.",
+        "properties": {
+          "client_operation_id": {
+            "title": "Client Operation Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "client_operation_id"
+        ],
+        "title": "CreateChat",
+        "type": "object"
+      },
+      "DeleteChat": {
+        "additionalProperties": false,
+        "description": "Мягкое удаление чата.",
+        "properties": {
+          "client_operation_id": {
+            "title": "Client Operation Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "client_operation_id"
+        ],
+        "title": "DeleteChat",
+        "type": "object"
+      },
+      "ErrorEnvelope": {
+        "additionalProperties": false,
+        "description": "Ошибка API. retryable — тот же запрос можно повторить.",
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "retryable": {
+            "title": "Retryable",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "retryable"
+        ],
+        "title": "ErrorEnvelope",
+        "type": "object"
+      },
+      "Evidence": {
+        "additionalProperties": false,
+        "description": "Доказательство этого запроса.\n\nquote — подстрока текста элемента, не чанка.",
+        "properties": {
+          "document_id": {
+            "title": "Document Id",
+            "type": "string"
+          },
+          "element_id": {
+            "title": "Element Id",
+            "type": "string"
+          },
+          "evidence_id": {
+            "title": "Evidence Id",
+            "type": "string"
+          },
+          "language": {
+            "title": "Language",
+            "type": "string"
+          },
+          "object_id": {
+            "title": "Object Id",
+            "type": "string"
+          },
+          "quote": {
+            "title": "Quote",
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "primary_requirement",
+              "method",
+              "definition",
+              "limitation",
+              "exclusion",
+              "normative_reference",
+              "explanatory_material"
+            ],
+            "title": "Role",
+            "type": "string"
+          },
+          "snapshot_id": {
+            "title": "Snapshot Id",
+            "type": "string"
+          },
+          "source_locations": {
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Source Locations",
+            "type": "array"
+          },
+          "spans": {
+            "items": {
+              "$ref": "#/components/schemas/QuoteSpan"
+            },
+            "minItems": 1,
+            "title": "Spans",
+            "type": "array"
+          },
+          "subquery_id": {
+            "title": "Subquery Id",
+            "type": "string"
+          },
+          "term_id": {
+            "title": "Term Id",
+            "type": "string"
+          },
+          "version_id": {
+            "title": "Version Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "evidence_id",
+          "subquery_id",
+          "document_id",
+          "version_id",
+          "snapshot_id",
+          "language",
+          "element_id",
+          "source_locations",
+          "quote",
+          "spans",
+          "role"
+        ],
+        "title": "Evidence",
+        "type": "object"
+      },
+      "Gap": {
+        "additionalProperties": false,
+        "description": "Явный пробел ответа. Норма по нему не достраивается.",
+        "properties": {
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "gap_id": {
+            "title": "Gap Id",
+            "type": "string"
+          },
+          "reason": {
+            "enum": [
+              "no_evidence",
+              "outside_selection",
+              "version_uncertain",
+              "access_denied",
+              "invalid_citation",
+              "object_unverified"
+            ],
+            "title": "Reason",
+            "type": "string"
+          },
+          "subquery_id": {
+            "title": "Subquery Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "gap_id",
+          "reason",
+          "description"
+        ],
+        "title": "Gap",
+        "type": "object"
+      },
+      "Message": {
+        "additionalProperties": false,
+        "description": "Сообщение основного или бокового чата.\n\nquery_scope и answer_id есть только у основного ответа.\nВопрос принимается со статусом confirmed.",
+        "properties": {
+          "answer_id": {
+            "title": "Answer Id",
+            "type": "string"
+          },
+          "boundary_message_id": {
+            "title": "Boundary Message Id",
+            "type": "string"
+          },
+          "chat_id": {
+            "title": "Chat Id",
+            "type": "string"
+          },
+          "client_operation_id": {
+            "title": "Client Operation Id",
+            "type": "string"
+          },
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "question",
+              "answer",
+              "side_question",
+              "side_answer",
+              "summary"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "message_id": {
+            "title": "Message Id",
+            "type": "string"
+          },
+          "message_refs": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Message Refs",
+            "type": "array"
+          },
+          "query_scope": {
+            "$ref": "#/components/schemas/QueryScope"
+          },
+          "reply_to": {
+            "title": "Reply To",
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "user",
+              "assistant"
+            ],
+            "title": "Role",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "confirmed",
+              "pending",
+              "complete",
+              "partial",
+              "abstained",
+              "failed",
+              "cancelled"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "thread": {
+            "enum": [
+              "main",
+              "side"
+            ],
+            "title": "Thread",
+            "type": "string"
+          }
+        },
+        "required": [
+          "message_id",
+          "chat_id",
+          "thread",
+          "role",
+          "kind",
+          "text",
+          "status",
+          "client_operation_id",
+          "created_at"
+        ],
+        "title": "Message",
+        "type": "object"
+      },
+      "MessageView": {
+        "additionalProperties": false,
+        "description": "Сообщение и полезная нагрузка, если ответ уже собран.",
+        "properties": {
+          "answer": {
+            "$ref": "#/components/schemas/AnswerPayload"
+          },
+          "message": {
+            "$ref": "#/components/schemas/Message"
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "title": "MessageView",
+        "type": "object"
+      },
+      "OperationRecord": {
+        "additionalProperties": false,
+        "description": "Идемпотентная операция чата.\n\nПовтор с тем же client_operation_id возвращает прежний\nрезультат и вторую запись не создаёт.",
+        "properties": {
+          "chat_id": {
+            "title": "Chat Id",
+            "type": "string"
+          },
+          "client_operation_id": {
+            "title": "Client Operation Id",
+            "type": "string"
+          },
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "operation": {
+            "enum": [
+              "main_query",
+              "side_query",
+              "summary",
+              "delete"
+            ],
+            "title": "Operation",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "accepted",
+              "pending",
+              "complete",
+              "failed",
+              "cancelled"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "client_operation_id",
+          "chat_id",
+          "operation",
+          "status",
+          "created_at"
+        ],
+        "title": "OperationRecord",
+        "type": "object"
+      },
+      "PostMessage": {
+        "additionalProperties": false,
+        "description": "Основной вопрос.",
+        "properties": {
+          "client_operation_id": {
+            "title": "Client Operation Id",
+            "type": "string"
+          },
+          "selection": {
+            "$ref": "#/components/schemas/SelectionSnapshot"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "client_operation_id",
+          "text",
+          "selection"
+        ],
+        "title": "PostMessage",
+        "type": "object"
+      },
+      "QueryRequest": {
+        "additionalProperties": false,
+        "description": "Запрос к сервису нормативных запросов.\n\nСервис запросов не читает хранилище чатов: карточку и\nне больше двух пар передаёт сервис чатов.",
+        "properties": {
+          "context_card": {
+            "$ref": "#/components/schemas/ContextCard"
+          },
+          "query_scope": {
+            "$ref": "#/components/schemas/QueryScope"
+          },
+          "question": {
+            "title": "Question",
+            "type": "string"
+          },
+          "recent_pairs": {
+            "items": {
+              "$ref": "#/components/schemas/RecentPair"
+            },
+            "maxItems": 2,
+            "title": "Recent Pairs",
+            "type": "array"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "request_id",
+          "question",
+          "query_scope"
+        ],
+        "title": "QueryRequest",
+        "type": "object"
+      },
+      "QueryScope": {
+        "additionalProperties": false,
+        "description": "Область, которую сервер зафиксировал для одного запроса.\n\ndocuments — явный выбор. all_available — каталог допуска,\nrequested_document_ids при этом пуст.",
+        "properties": {
+          "admitted_document_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Admitted Document Ids",
+            "type": "array"
+          },
+          "context_card_revision": {
+            "minimum": 1.0,
+            "title": "Context Card Revision",
+            "type": "integer"
+          },
+          "corpus_snapshot_id": {
+            "title": "Corpus Snapshot Id",
+            "type": "string"
+          },
+          "mode": {
+            "enum": [
+              "documents",
+              "all_available"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "recent_pair_message_ids": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 4,
+            "title": "Recent Pair Message Ids",
+            "type": "array"
+          },
+          "requested_document_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Requested Document Ids",
+            "type": "array"
+          },
+          "user_id": {
+            "title": "User Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "mode",
+          "requested_document_ids",
+          "admitted_document_ids",
+          "corpus_snapshot_id",
+          "user_id"
+        ],
+        "title": "QueryScope",
+        "type": "object"
+      },
+      "QuoteSpan": {
+        "additionalProperties": false,
+        "description": "Полуоткрытый срез цитаты внутри одного сегмента.",
+        "properties": {
+          "end": {
+            "minimum": 1.0,
+            "title": "End",
+            "type": "integer"
+          },
+          "segment_index": {
+            "minimum": 0.0,
+            "title": "Segment Index",
+            "type": "integer"
+          },
+          "start": {
+            "minimum": 0.0,
+            "title": "Start",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "segment_index",
+          "start",
+          "end"
+        ],
+        "title": "QuoteSpan",
+        "type": "object"
+      },
+      "RecentPair": {
+        "additionalProperties": false,
+        "description": "Подтверждённая пара основного чата.\n\nВ запрос входят не больше двух таких пар.",
+        "properties": {
+          "answer_message_id": {
+            "title": "Answer Message Id",
+            "type": "string"
+          },
+          "answer_text": {
+            "title": "Answer Text",
+            "type": "string"
+          },
+          "question_message_id": {
+            "title": "Question Message Id",
+            "type": "string"
+          },
+          "question_text": {
+            "title": "Question Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "question_message_id",
+          "answer_message_id",
+          "question_text",
+          "answer_text"
+        ],
+        "title": "RecentPair",
+        "type": "object"
+      },
+      "Selection": {
+        "additionalProperties": false,
+        "description": "Действующий выбор документов чата.",
+        "properties": {
+          "chat_id": {
+            "title": "Chat Id",
+            "type": "string"
+          },
+          "document_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Document Ids",
+            "type": "array"
+          },
+          "mode": {
+            "enum": [
+              "documents",
+              "all_available"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "revision": {
+            "minimum": 1.0,
+            "title": "Revision",
+            "type": "integer"
+          },
+          "updated_at": {
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "chat_id",
+          "revision",
+          "mode",
+          "updated_at"
+        ],
+        "title": "Selection",
+        "type": "object"
+      },
+      "SelectionInput": {
+        "additionalProperties": false,
+        "description": "Новый выбор. revision — ревизия, которую видит клиент.",
+        "properties": {
+          "client_operation_id": {
+            "title": "Client Operation Id",
+            "type": "string"
+          },
+          "document_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Document Ids",
+            "type": "array"
+          },
+          "mode": {
+            "enum": [
+              "documents",
+              "all_available"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "revision": {
+            "minimum": 1.0,
+            "title": "Revision",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "mode",
+          "revision",
+          "client_operation_id"
+        ],
+        "title": "SelectionInput",
+        "type": "object"
+      },
+      "SelectionSnapshot": {
+        "additionalProperties": false,
+        "description": "Выбор, с которым клиент отправляет вопрос.",
+        "properties": {
+          "document_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Document Ids",
+            "type": "array"
+          },
+          "mode": {
+            "enum": [
+              "documents",
+              "all_available"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "revision": {
+            "minimum": 1.0,
+            "title": "Revision",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "mode",
+          "revision"
+        ],
+        "title": "SelectionSnapshot",
+        "type": "object"
+      },
+      "SideAccepted": {
+        "additionalProperties": false,
+        "description": "Принятое боковое сообщение.\n\nsuggest_main_search заполняет классификатор V3-C03.\nДо него флаг ложен. answer появляется вместе с ним.",
+        "properties": {
+          "answer": {
+            "$ref": "#/components/schemas/Message"
+          },
+          "message": {
+            "$ref": "#/components/schemas/Message"
+          },
+          "suggest_main_search": {
+            "title": "Suggest Main Search",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "message",
+          "suggest_main_search"
+        ],
+        "title": "SideAccepted",
+        "type": "object"
+      },
+      "SideRequest": {
+        "additionalProperties": false,
+        "description": "Вопрос бокового чата и граница основного диалога.",
+        "properties": {
+          "client_operation_id": {
+            "title": "Client Operation Id",
+            "type": "string"
+          },
+          "seen_boundary_message_id": {
+            "title": "Seen Boundary Message Id",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "client_operation_id",
+          "text",
+          "seen_boundary_message_id"
+        ],
+        "title": "SideRequest",
+        "type": "object"
+      },
+      "SourceView": {
+        "additionalProperties": false,
+        "description": "Карточка источника.\n\nquote, parent_context и pdf_page есть только при\nshow_fragment. Иначе клиент видит реквизиты.",
+        "properties": {
+          "citation": {
+            "$ref": "#/components/schemas/Citation"
+          },
+          "parent_context": {
+            "title": "Parent Context",
+            "type": "string"
+          },
+          "pdf_page": {
+            "minimum": 1.0,
+            "title": "Pdf Page",
+            "type": "integer"
+          },
+          "quote": {
+            "title": "Quote",
+            "type": "string"
+          },
+          "show_fragment": {
+            "title": "Show Fragment",
+            "type": "boolean"
+          },
+          "snapshot_id": {
+            "title": "Snapshot Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "citation",
+          "snapshot_id",
+          "show_fragment"
+        ],
+        "title": "SourceView",
+        "type": "object"
+      },
+      "SubQuery": {
+        "additionalProperties": false,
+        "description": "Один поисковый аспект конденсатора.",
+        "properties": {
+          "aspect": {
+            "title": "Aspect",
+            "type": "string"
+          },
+          "lexical_terms": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Lexical Terms",
+            "type": "array"
+          },
+          "order_index": {
+            "minimum": 0.0,
+            "title": "Order Index",
+            "type": "integer"
+          },
+          "semantic_query": {
+            "title": "Semantic Query",
+            "type": "string"
+          },
+          "subquery_id": {
+            "title": "Subquery Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "subquery_id",
+          "order_index",
+          "aspect",
+          "semantic_query"
+        ],
+        "title": "SubQuery",
+        "type": "object"
+      },
+      "Summary": {
+        "additionalProperties": false,
+        "description": "Неизменяемое резюме бокового чата.",
+        "properties": {
+          "boundary_message_id": {
+            "title": "Boundary Message Id",
+            "type": "string"
+          },
+          "chat_id": {
+            "title": "Chat Id",
+            "type": "string"
+          },
+          "citation_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Citation Ids",
+            "type": "array"
+          },
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "message_id": {
+            "title": "Message Id",
+            "type": "string"
+          },
+          "summary_id": {
+            "title": "Summary Id",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "summary_id",
+          "chat_id",
+          "message_id",
+          "boundary_message_id",
+          "text",
+          "created_at"
+        ],
+        "title": "Summary",
+        "type": "object"
+      },
+      "SummaryAccepted": {
+        "additionalProperties": false,
+        "description": "Новое неизменяемое резюме и его сообщение.",
+        "properties": {
+          "message": {
+            "$ref": "#/components/schemas/Message"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/Summary"
+          }
+        },
+        "required": [
+          "summary",
+          "message"
+        ],
+        "title": "SummaryAccepted",
+        "type": "object"
+      },
+      "SummaryRequest": {
+        "additionalProperties": false,
+        "description": "Команда резюме.",
+        "properties": {
+          "client_operation_id": {
+            "title": "Client Operation Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "client_operation_id"
+        ],
+        "title": "SummaryRequest",
+        "type": "object"
+      },
+      "VersionGroup": {
+        "additionalProperties": false,
+        "description": "Группа редакций одного основания применимости.",
+        "properties": {
+          "basis": {
+            "enum": [
+              "explicit_edition",
+              "explicit_date",
+              "ambiguous",
+              "unknown",
+              "historical_comparison"
+            ],
+            "title": "Basis",
+            "type": "string"
+          },
+          "group_id": {
+            "title": "Group Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "members": {
+            "items": {
+              "$ref": "#/components/schemas/VersionMember"
+            },
+            "title": "Members",
+            "type": "array"
+          }
+        },
+        "required": [
+          "group_id",
+          "label",
+          "basis",
+          "members"
+        ],
+        "title": "VersionGroup",
+        "type": "object"
+      },
+      "VersionMember": {
+        "additionalProperties": false,
+        "description": "Редакция документа внутри группы применимости.",
+        "properties": {
+          "document_id": {
+            "title": "Document Id",
+            "type": "string"
+          },
+          "version_id": {
+            "title": "Version Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "document_id",
+          "version_id"
+        ],
+        "title": "VersionMember",
+        "type": "object"
+      },
+      "VersionScope": {
+        "additionalProperties": false,
+        "description": "Группы редакций ответа.\n\n«Последняя загруженная» редакция группой не выбирается.",
+        "properties": {
+          "groups": {
+            "items": {
+              "$ref": "#/components/schemas/VersionGroup"
+            },
+            "minItems": 1,
+            "title": "Groups",
+            "type": "array"
+          },
+          "scope_id": {
+            "title": "Scope Id",
+            "type": "string"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "scope_id",
+          "groups"
+        ],
+        "title": "VersionScope",
+        "type": "object"
+      },
+      "ViewState": {
+        "additionalProperties": false,
+        "description": "Сохранённая позиция чата.",
+        "properties": {
+          "anchor_message_id": {
+            "title": "Anchor Message Id",
+            "type": "string"
+          },
+          "chat_id": {
+            "title": "Chat Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "chat_id",
+          "anchor_message_id"
+        ],
+        "title": "ViewState",
+        "type": "object"
+      },
+      "ViewStateInput": {
+        "additionalProperties": false,
+        "description": "Позиция просмотра.",
+        "properties": {
+          "anchor_message_id": {
+            "title": "Anchor Message Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "anchor_message_id"
+        ],
+        "title": "ViewStateInput",
+        "type": "object"
+      },
+      "Workspace": {
+        "additionalProperties": false,
+        "description": "Рабочий экран: чаты, каталог и открытый диалог.\n\nanchor_message_id — сохранённая позиция активного чата.\nnotice есть, если запрошенный чат недоступен.",
+        "properties": {
+          "active_chat": {
+            "$ref": "#/components/schemas/Chat"
+          },
+          "anchor_message_id": {
+            "title": "Anchor Message Id",
+            "type": "string"
+          },
+          "catalog": {
+            "items": {
+              "$ref": "#/components/schemas/CatalogEntry"
+            },
+            "title": "Catalog",
+            "type": "array"
+          },
+          "chats": {
+            "items": {
+              "$ref": "#/components/schemas/Chat"
+            },
+            "title": "Chats",
+            "type": "array"
+          },
+          "corpus_snapshot_id": {
+            "title": "Corpus Snapshot Id",
+            "type": "string"
+          },
+          "messages": {
+            "items": {
+              "$ref": "#/components/schemas/Message"
+            },
+            "title": "Messages",
+            "type": "array"
+          },
+          "notice": {
+            "title": "Notice",
+            "type": "string"
+          },
+          "selection": {
+            "$ref": "#/components/schemas/Selection"
+          }
+        },
+        "required": [
+          "chats",
+          "catalog",
+          "corpus_snapshot_id"
+        ],
+        "title": "Workspace",
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "DevUser": {
+        "description": "Идентификатор пользователя из конфигурации v3",
+        "in": "header",
+        "name": "X-User-Id",
+        "type": "apiKey"
+      }
+    }
+  },
+  "info": {
+    "description": "HTTP API чатов. Основной ответ принимается с кодом 202, готовность читается опросом сообщения. Ошибки — конверт code, message, retryable. Пользователь v3 передаётся заголовком X-User-Id.",
+    "title": "Сервис чатов",
+    "version": "0.1.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/api/catalog": {
+      "get": {
+        "description": "Документы, которые пользователь может выбрать.",
+        "operationId": "get_catalog",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CatalogEntry"
+                  },
+                  "title": "Response Get Catalog",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Пользователь не опознан"
+          }
+        },
+        "security": [
+          {
+            "DevUser": []
+          }
+        ],
+        "summary": "Каталог доступных документов"
+      }
+    },
+    "/api/chats": {
+      "post": {
+        "description": "Чат с режимом всех доступных документов.",
+        "operationId": "create_chat",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateChat"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Chat"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Пользователь не опознан"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Конверт ошибки"
+          }
+        },
+        "security": [
+          {
+            "DevUser": []
+          }
+        ],
+        "summary": "Создание чата"
+      }
+    },
+    "/api/chats/{chat_id}": {
+      "delete": {
+        "description": "Мягкое удаление. Повтор той же операции снова даёт 204.",
+        "operationId": "delete_chat",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "chat_id",
+            "required": true,
+            "schema": {
+              "title": "Chat Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeleteChat"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Пользователь не опознан"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Чат не найден"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Конверт ошибки"
+          }
+        },
+        "security": [
+          {
+            "DevUser": []
+          }
+        ],
+        "summary": "Удаление чата"
+      }
+    },
+    "/api/chats/{chat_id}/citations/{citation_id}": {
+      "get": {
+        "description": "Фрагмент, если показ разрешён, иначе только реквизиты.",
+        "operationId": "get_citation",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "chat_id",
+            "required": true,
+            "schema": {
+              "title": "Chat Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "citation_id",
+            "required": true,
+            "schema": {
+              "title": "Citation Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SourceView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Пользователь не опознан"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Чат не найден"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Конверт ошибки"
+          }
+        },
+        "security": [
+          {
+            "DevUser": []
+          }
+        ],
+        "summary": "Просмотр источника"
+      }
+    },
+    "/api/chats/{chat_id}/context-card": {
+      "get": {
+        "description": "Последняя готовая ревизия карточки.",
+        "operationId": "get_context_card",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "chat_id",
+            "required": true,
+            "schema": {
+              "title": "Chat Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContextCard"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Пользователь не опознан"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Чат не найден"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Конверт ошибки"
+          }
+        },
+        "security": [
+          {
+            "DevUser": []
+          }
+        ],
+        "summary": "Карточка контекста"
+      }
+    },
+    "/api/chats/{chat_id}/messages": {
+      "post": {
+        "description": "202: вопрос подтверждён, ответ ещё готовится.",
+        "operationId": "post_message",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "chat_id",
+            "required": true,
+            "schema": {
+              "title": "Chat Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PostMessage"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AcceptedQuery"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Пользователь не опознан"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Чат не найден"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Конфликт состояния"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Конверт ошибки"
+          }
+        },
+        "security": [
+          {
+            "DevUser": []
+          }
+        ],
+        "summary": "Основной запрос"
+      }
+    },
+    "/api/chats/{chat_id}/messages/{message_id}": {
+      "get": {
+        "description": "Опрос готовности ответа.",
+        "operationId": "get_message",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "chat_id",
+            "required": true,
+            "schema": {
+              "title": "Chat Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "message_id",
+            "required": true,
+            "schema": {
+              "title": "Message Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Пользователь не опознан"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Чат не найден"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Конверт ошибки"
+          }
+        },
+        "security": [
+          {
+            "DevUser": []
+          }
+        ],
+        "summary": "Состояние сообщения"
+      }
+    },
+    "/api/chats/{chat_id}/selection": {
+      "put": {
+        "description": "Новая ревизия выбора. Устаревшая ревизия — 409.",
+        "operationId": "put_selection",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "chat_id",
+            "required": true,
+            "schema": {
+              "title": "Chat Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SelectionInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Selection"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Пользователь не опознан"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Чат не найден"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Конфликт состояния"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Конверт ошибки"
+          }
+        },
+        "security": [
+          {
+            "DevUser": []
+          }
+        ],
+        "summary": "Выбор документов"
+      }
+    },
+    "/api/chats/{chat_id}/side-messages": {
+      "post": {
+        "description": "Вопрос в пределах подтверждённой границы основного чата.",
+        "operationId": "post_side_message",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "chat_id",
+            "required": true,
+            "schema": {
+              "title": "Chat Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SideRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SideAccepted"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Пользователь не опознан"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Чат не найден"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Конфликт состояния"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Конверт ошибки"
+          }
+        },
+        "security": [
+          {
+            "DevUser": []
+          }
+        ],
+        "summary": "Боковой запрос"
+      }
+    },
+    "/api/chats/{chat_id}/summaries": {
+      "post": {
+        "description": "Неизменяемое резюме подтверждённой истории.",
+        "operationId": "post_summary",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "chat_id",
+            "required": true,
+            "schema": {
+              "title": "Chat Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SummaryRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SummaryAccepted"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Пользователь не опознан"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Чат не найден"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Конфликт состояния"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Конверт ошибки"
+          }
+        },
+        "security": [
+          {
+            "DevUser": []
+          }
+        ],
+        "summary": "Резюме чата"
+      }
+    },
+    "/api/chats/{chat_id}/view-state": {
+      "put": {
+        "description": "Якорь, к которому клиент вернётся при открытии чата.",
+        "operationId": "put_view_state",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "chat_id",
+            "required": true,
+            "schema": {
+              "title": "Chat Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ViewStateInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ViewState"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Пользователь не опознан"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Чат не найден"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Конверт ошибки"
+          }
+        },
+        "security": [
+          {
+            "DevUser": []
+          }
+        ],
+        "summary": "Позиция просмотра"
+      }
+    },
+    "/api/workspace": {
+      "get": {
+        "description": "Чаты, каталог и состояние открытого диалога.",
+        "operationId": "get_workspace",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "chat_id",
+            "required": false,
+            "schema": {
+              "title": "Chat Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Workspace"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Пользователь не опознан"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Конверт ошибки"
+          }
+        },
+        "security": [
+          {
+            "DevUser": []
+          }
+        ],
+        "summary": "Загрузка рабочего экрана"
+      }
+    }
+  }
+}

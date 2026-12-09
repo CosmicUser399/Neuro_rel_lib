@@ -1,0 +1,6 @@
+# Пользователи dev-режима v3. Это не учётные записи.
+users:
+  - user_id: user-a
+    display_name: Пользователь A
+  - user_id: user-b
+    display_name: Пользователь B

@@ -165,8 +165,8 @@ ValidationStatus = Literal[
 ]
 
 
-class UndmModel(BaseModel):
-    """База записей UNDM: лишние ключи и null запрещены."""
+class StrictModel(BaseModel):
+    """Запись без лишних ключей и без явного null."""
 
     model_config = ConfigDict(extra="forbid", strict=True)
 
@@ -181,6 +181,10 @@ class UndmModel(BaseModel):
                     message = f"явный null запрещён: {key}"
                     raise ValueError(message)
         return data
+
+
+class UndmModel(StrictModel):
+    """База записей UNDM: лишние ключи и null запрещены."""
 
     @model_serializer(mode="wrap")
     def _omit_null(
