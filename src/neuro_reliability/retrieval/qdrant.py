@@ -12,6 +12,8 @@ from neuro_reliability.retrieval.constants import DENSE_VECTOR_NAME
 from neuro_reliability.retrieval.constants import SPARSE_VECTOR_NAME
 from neuro_reliability.retrieval.store import MemoryVectorStore
 from neuro_reliability.retrieval.store import Point
+from neuro_reliability.retrieval.store import ScoredPoint
+from neuro_reliability.retrieval.store import SearchFilter
 from neuro_reliability.retrieval.store import VectorStore
 from neuro_reliability.retrieval.store import VectorStoreError
 
@@ -105,6 +107,50 @@ def parse_aliases(payload: Mapping[str, object]) -> dict[str, str]:
     return found
 
 
+def qdrant_filter(query_filter: SearchFilter) -> dict[str, object]:
+    """Фильтр Qdrant. None-поля в запрос не входят."""
+    must: list[dict[str, object]] = []
+    fields = (
+        ("document_id", query_filter.document_ids),
+        ("version_id", query_filter.version_ids),
+        ("snapshot_id", query_filter.snapshot_ids),
+    )
+    for key, values in fields:
+        if values is None:
+            continue
+        must.append({"key": key, "match": {"any": sorted(values)}})
+    if query_filter.access_tag:
+        must.append(
+            {
+                "key": "access_tags",
+                "match": {"any": [query_filter.access_tag]},
+            }
+        )
+    return {"must": must}
+
+
+def parse_scored_points(payload: Mapping[str, object]) -> list[ScoredPoint]:
+    """Разобрать ответ ``points/search``."""
+    rows = payload.get("result")
+    if not isinstance(rows, list):
+        raise VectorStoreError("ответ поиска не список")
+    found: list[ScoredPoint] = []
+    for row in rows:
+        if not isinstance(row, dict):
+            raise VectorStoreError("точка поиска не объект")
+        point_id = row.get("id")
+        score = row.get("score")
+        body = row.get("payload", {})
+        if not isinstance(point_id, str) or point_id == "":
+            raise VectorStoreError("у точки поиска нет id")
+        if isinstance(score, bool) or not isinstance(score, int | float):
+            raise VectorStoreError("у точки поиска нет score")
+        if not isinstance(body, dict):
+            raise VectorStoreError("payload точки поиска не объект")
+        found.append(ScoredPoint(point_id, float(score), body))
+    return found
+
+
 def open_vector_store(url: str) -> VectorStore:
     """Qdrant по URL либо память процесса для ``memory``."""
     if url == "memory":
@@ -168,6 +214,31 @@ class QdrantVectorStore:
             f"/collections/{quote(name, safe='')}",
             None,
         )
+
+    def search(
+        self,
+        name: str,
+        vector: Sequence[float],
+        *,
+        limit: int,
+        query_filter: SearchFilter,
+    ) -> list[ScoredPoint]:
+        """Dense-поиск по имени вектора. Sparse не заполняется."""
+        if limit < 1:
+            raise VectorStoreError("limit поиска положителен")
+        body = {
+            "vector": {
+                "name": DENSE_VECTOR_NAME,
+                "vector": [float(item) for item in vector],
+            },
+            "limit": limit,
+            "with_payload": True,
+            "filter": qdrant_filter(query_filter),
+        }
+        path = (
+            f"/collections/{quote(name, safe='')}/points/search"
+        )
+        return parse_scored_points(self._call("POST", path, body))
 
     def _call(
         self,

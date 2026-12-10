@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from collections.abc import Mapping
 from collections.abc import Sequence
 from dataclasses import dataclass
@@ -21,6 +22,68 @@ class Point:
     point_id: str
     vector: tuple[float, ...]
     payload: Mapping[str, object]
+
+
+@dataclass(frozen=True, slots=True)
+class ScoredPoint:
+    """Точка, найденная поиском. Больший score ближе."""
+
+    point_id: str
+    score: float
+    payload: Mapping[str, object]
+
+
+@dataclass(frozen=True, slots=True)
+class SearchFilter:
+    """Ограничение dense-поиска. Пустой набор ничего не пропускает.
+
+    None означает, что поле не ограничивает выборку.
+    """
+
+    document_ids: frozenset[str] | None = None
+    version_ids: frozenset[str] | None = None
+    snapshot_ids: frozenset[str] | None = None
+    access_tag: str = ""
+
+    def matches(self, payload: Mapping[str, object]) -> bool:
+        """Подходит ли полезная нагрузка точки под фильтр."""
+        if not _allowed(payload.get("document_id"), self.document_ids):
+            return False
+        if not _allowed(payload.get("version_id"), self.version_ids):
+            return False
+        if not _allowed(payload.get("snapshot_id"), self.snapshot_ids):
+            return False
+        if not self.access_tag:
+            return True
+        tags = payload.get("access_tags")
+        if not isinstance(tags, list):
+            return False
+        return self.access_tag in tags
+
+
+def cosine_similarity(
+    left: Sequence[float],
+    right: Sequence[float],
+) -> float:
+    """Косинус. Нулевая норма даёт 0."""
+    if len(left) != len(right) or not left:
+        return 0.0
+    dot = 0.0
+    left_norm = 0.0
+    right_norm = 0.0
+    for first, second in zip(left, right, strict=True):
+        dot += first * second
+        left_norm += first * first
+        right_norm += second * second
+    if left_norm == 0.0 or right_norm == 0.0:
+        return 0.0
+    return dot / math.sqrt(left_norm * right_norm)
+
+
+def _allowed(value: object, choices: frozenset[str] | None) -> bool:
+    if choices is None:
+        return True
+    return isinstance(value, str) and value in choices
 
 
 @dataclass(slots=True)
@@ -56,6 +119,16 @@ class VectorStore(Protocol):
 
     def delete_collection(self, name: str) -> None:
         """Удалить коллекцию поколения."""
+
+    def search(
+        self,
+        name: str,
+        vector: Sequence[float],
+        *,
+        limit: int,
+        query_filter: SearchFilter,
+    ) -> Sequence[ScoredPoint]:
+        """Ближайшие точки коллекции. Ранг задаёт вызывающий код."""
 
 
 class MemoryVectorStore:
@@ -98,6 +171,33 @@ class MemoryVectorStore:
     def alias_target(self, alias: str) -> str | None:
         """Текущая цель алиаса."""
         return self._aliases.get(alias)
+
+    def search(
+        self,
+        name: str,
+        vector: Sequence[float],
+        *,
+        limit: int,
+        query_filter: SearchFilter,
+    ) -> list[ScoredPoint]:
+        """Косинус по точкам, прошедшим фильтр."""
+        info = self._require(name)
+        if len(tuple(vector)) != info.size:
+            raise VectorStoreError("размерность вектора не совпала")
+        if limit < 1:
+            raise VectorStoreError("limit поиска положителен")
+        scored: list[tuple[float, Point]] = []
+        for point in info.points.values():
+            if not query_filter.matches(point.payload):
+                continue
+            scored.append(
+                (cosine_similarity(vector, point.vector), point)
+            )
+        scored.sort(key=lambda item: (-item[0], item[1].point_id))
+        return [
+            ScoredPoint(point.point_id, score, dict(point.payload))
+            for score, point in scored[:limit]
+        ]
 
     def delete_collection(self, name: str) -> None:
         """Удалить коллекцию и отвязать алиасы."""
