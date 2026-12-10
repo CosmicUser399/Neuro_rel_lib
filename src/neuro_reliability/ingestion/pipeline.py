@@ -18,7 +18,13 @@ from neuro_reliability.ingestion.encoding import decode_declared
 from neuro_reliability.ingestion.manifest import IngestError
 from neuro_reliability.ingestion.manifest import OperatorManifest
 from neuro_reliability.ingestion.manifest import load_manifest
+from neuro_reliability.ingestion.pages import PageAlignment
+from neuro_reliability.ingestion.pages import alignment_configuration
+from neuro_reliability.ingestion.pages import attach_confirmed_pages
+from neuro_reliability.ingestion.pages import confirm_page_alignment
+from neuro_reliability.ingestion.pages import page_map_document
 from neuro_reliability.ingestion.passport import build_passport
+from neuro_reliability.ingestion.pdf_text import read_pdf_pages
 from neuro_reliability.ingestion.quotes import find_quote
 from neuro_reliability.ingestion.state import CorpusState
 from neuro_reliability.models.base import new_id
@@ -38,6 +44,8 @@ from neuro_reliability.storage.blobs import import_key
 from neuro_reliability.storage.snapshots import PublicationBlocked
 from neuro_reliability.storage.snapshots import PublicationInterrupted
 from neuro_reliability.storage.snapshots import SnapshotStore
+from neuro_reliability.validators.context import PdfGeometry
+from neuro_reliability.validators.context import PdfPageGeometry
 from neuro_reliability.validators.context import ServiceSpan
 from neuro_reliability.validators.context import TableCrossCheck
 from neuro_reliability.validators.context import ValidationContext
@@ -159,7 +167,18 @@ def _ingest_manifest(
         str(manifest.mapping("parser_profile")["profile_id"]),
         str(manifest.mapping("parser_profile")["profile_version"]),
     )
-    config_sha = _configuration_sha(manifest)
+    original = originals[0]
+    alignment, pdf_geometry = _page_alignment(
+        registered,
+        texts,
+        blobs.read(original),
+        primary.artifact_id,
+    )
+    config_sha = _store_configuration(
+        root,
+        _configuration_sha(manifest),
+        alignment,
+    )
     fingerprint = _fingerprint(
         manifest,
         profile_sha=profile.resolved_sha256,
@@ -208,9 +227,15 @@ def _ingest_manifest(
             manifest,
             registered,
             primary,
-            originals[0],
+            original,
             primary_text,
         )
+    )
+    locations = attach_confirmed_pages(
+        locations,
+        alignment,
+        primary_artifact_id=primary.artifact_id,
+        original_artifact_id=original.artifact_id,
     )
     document, versions, metadata = build_passport(
         manifest,
@@ -235,7 +260,7 @@ def _ingest_manifest(
             ExtractionRun.model_validate(
                 {
                     "extraction_run_id": run_id,
-                    "input_artifact_id": originals[0].artifact_id,
+                    "input_artifact_id": original.artifact_id,
                     "extractor": str(
                         manifest.mapping("extraction")["extractor"]
                     ),
@@ -274,6 +299,13 @@ def _ingest_manifest(
     if structure.amendments:
         collections["document_amendments"] = structure.amendments
     _write_marks(root, parsing_run_id, parsed.page_marks)
+    if alignment.status == "confirmed":
+        _write_page_map(root, parsing_run_id, alignment)
+    elif alignment.status == "rejected":
+        logger.info(
+            "файл соответствия страниц отклонён: %s",
+            alignment.reason,
+        )
     context = _context(
         registered,
         blobs,
@@ -283,6 +315,11 @@ def _ingest_manifest(
         parsed.service_spans,
         profile.resolved_sha256,
         config_sha,
+        pdf_geometry=(
+            None
+            if pdf_geometry is None
+            else {original.artifact_id: pdf_geometry}
+        ),
     )
     report = validate_records(
         collections,
@@ -665,6 +702,7 @@ def _context(
     service_spans: tuple[tuple[int, int], ...],
     profile_sha: str,
     config_sha: str,
+    pdf_geometry: dict[str, PdfGeometry] | None = None,
 ) -> ValidationContext:
     checks: list[TableCrossCheck] = []
     for item in artifacts:
@@ -688,6 +726,7 @@ def _context(
         ],
         table_checks=checks,
         admitted_artifact_ids={item.artifact_id for item in originals},
+        pdf_geometry=pdf_geometry or {},
     )
 
 
@@ -700,6 +739,72 @@ def _index_status(grant: Any, outcome: str) -> str:
     if allowed:
         return "Pending"
     return "Blocked"
+
+
+def _page_alignment(
+    artifacts: list[SourceArtifact],
+    texts: dict[str, str],
+    pdf_bytes: bytes,
+    primary_artifact_id: str,
+) -> tuple[PageAlignment, PdfGeometry | None]:
+    pages = read_pdf_pages(pdf_bytes)
+    alignment = confirm_page_alignment(
+        texts[primary_artifact_id],
+        _cross_check_text(artifacts, texts),
+        pages,
+    )
+    if pages is None:
+        return alignment, None
+    geometry = PdfGeometry(
+        pages=tuple(
+            PdfPageGeometry(width=item.width, height=item.height)
+            for item in pages
+        )
+    )
+    return alignment, geometry
+
+
+def _cross_check_text(
+    artifacts: list[SourceArtifact],
+    texts: dict[str, str],
+) -> str | None:
+    found = [
+        texts[item.artifact_id]
+        for item in artifacts
+        if item.derivation_role == "cross_check"
+        and item.format == "txt"
+        and item.artifact_id in texts
+    ]
+    if len(found) != 1:
+        return None
+    return found[0]
+
+
+def _store_configuration(
+    root: Path,
+    extractor_sha: str,
+    alignment: PageAlignment,
+) -> str:
+    raw = canonical_json(
+        alignment_configuration(extractor_sha, alignment)
+    )
+    digest = hashlib.sha256(raw).hexdigest()
+    path = root / "registry" / "configurations" / f"{digest}.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(raw)
+    return digest
+
+
+def _write_page_map(
+    root: Path,
+    parsing_run_id: str,
+    alignment: PageAlignment,
+) -> None:
+    path = root / "registry" / "page_maps" / f"{parsing_run_id}.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(
+        canonical_json(page_map_document(parsing_run_id, alignment))
+    )
 
 
 def _write_marks(root: Path, parsing_run_id: str, marks: Any) -> None:
