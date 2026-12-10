@@ -1,0 +1,52 @@
+{
+  "profile_id": "ISO",
+  "profile_version": "1",
+  "family": "ISO",
+  "document_types": ["ISO"],
+  "supported_formats": ["md", "txt"],
+  "status": "approved",
+  "provenance": "V3-I04: семейство ISO",
+  "parent": {"profile_id": "BASE", "profile_version": "1"},
+  "fallback": "body",
+  "rules": [
+    {
+      "id": "foreword",
+      "pattern": "^Foreword$",
+      "element_type": "foreword",
+      "rank": 1,
+      "original_type": "Foreword",
+      "flags": ["heading"]
+    },
+    {
+      "id": "scope",
+      "pattern": "^(?:\\d+\\s+)?Scope$",
+      "element_type": "scope",
+      "rank": 1,
+      "original_type": "Scope",
+      "flags": ["heading"]
+    },
+    {
+      "id": "normative_references",
+      "pattern": "^Normative references$",
+      "element_type": "normative_references",
+      "rank": 1,
+      "flags": ["heading"]
+    },
+    {
+      "id": "annex",
+      "pattern": "^Annex\\s+([A-Z])\\b\\.?\\s*$",
+      "element_type": "annex",
+      "rank": 1,
+      "number_group": 1,
+      "flags": ["heading", "annex"]
+    },
+    {
+      "id": "clause",
+      "pattern": "^(\\d+(?:\\.\\d+)*)\\s+(.*)$",
+      "element_type": "clause",
+      "rank": 3,
+      "number_group": 1,
+      "title_group": 2
+    }
+  ]
+}

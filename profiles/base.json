@@ -1,0 +1,29 @@
+{
+  "profile_id": "BASE",
+  "profile_version": "1",
+  "family": "BASE",
+  "document_types": ["UNKNOWN"],
+  "supported_formats": ["md", "txt"],
+  "status": "approved",
+  "provenance": "V3-I04: общий список игнорируемых строк выгрузки",
+  "fallback": "body",
+  "title_window": 8,
+  "page_line_pattern": "Страница\\s+(\\d+)",
+  "ignore_line_patterns": [
+    "Страница\\s+\\d+",
+    "Документ сохранен с портала",
+    "ических документов",
+    "Текст/Редакция документа подготовлены",
+    "Комментарий\\s+к\\b",
+    "Сравнительный анализ"
+  ],
+  "rules": [
+    {
+      "id": "change_heading",
+      "pattern": "^Изменение\\s+№",
+      "element_type": "note",
+      "rank": 4,
+      "flags": ["note"]
+    }
+  ]
+}

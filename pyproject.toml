@@ -20,6 +20,9 @@ dev = [
     "types-pyyaml>=6.0.12.20261206",
 ]
 
+[project.scripts]
+neuro-rel = "neuro_reliability.cli:main"
+
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"

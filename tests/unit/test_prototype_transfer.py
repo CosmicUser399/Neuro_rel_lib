@@ -7,10 +7,12 @@ import re
 import subprocess
 from pathlib import Path
 
-import pytest
 import yaml
 
 from neuro_reliability.llm.parse_query_aspects import parse_query_aspects
+from neuro_reliability.parsers.core import TreeNode
+from neuro_reliability.parsers.core import node_text
+from neuro_reliability.parsers.fz import parse_document
 from neuro_reliability.retrieval.merge_hits import merge_by_best_rank
 
 _ROOT = Path(__file__).resolve().parents[2]
@@ -29,6 +31,17 @@ _PLAN_IDS = {
     "acceptance-checklist",
 }
 _BODY = "используются следующие понятия"
+_SKIP = frozenset(
+    {
+        "paragraph",
+        "note",
+        "unknown",
+        "list_item",
+        "definition",
+        "amendment_history",
+        "amendment_entry",
+    }
+)
 _NOTEBOOKS = (
     "notebooks/v1/simple_normative_rag_prototype_v1.ipynb",
     "notebooks/v2/simple_normative_rag_prototype_v2_6.ipynb",
@@ -322,13 +335,81 @@ def test_fixtures_do_not_carry_law_body() -> None:
                 assert _BODY not in text
 
 
-def test_fz_profile_selfcheck_waits_for_parser() -> None:
-    """Самопроверка на профиле FZ начнётся в V3-I04."""
-    try:
-        from neuro_reliability.parsers import fz as fz_parser
-    except ImportError:
-        pytest.skip("профиль FZ появится в V3-I04")
-    if getattr(fz_parser, "parse_document", None) is None:
-        pytest.skip("профиль FZ появится в V3-I04")
-    message = "Подключите expected_tree.yaml к parse_document"
-    raise AssertionError(message)
+def test_fz_profile_selfcheck_matches_expected_tree() -> None:
+    """Профиль FZ повторяет expected_tree прототипа."""
+    source = (
+        _ROOT / "fixtures/prototype/fz_v2_selftest.txt"
+    ).read_text(encoding="utf-8")
+    expected = yaml.safe_load(
+        (_ROOT / "fixtures/prototype/expected_tree.yaml").read_text(
+            encoding="utf-8",
+        )
+    )
+    parsed = parse_document(source)
+    again = parse_document(source)
+    assert _outline(parsed.root) == _outline(again.root)
+    tree = expected["tree"]
+    assert isinstance(tree, list)
+    assert _outline(parsed.root)["children"] == [
+        _expected_node(item) for item in tree
+    ]
+    article = _find(parsed.root, "article", "16_1")
+    assert article is not None
+    parent = _parent(parsed.root, article)
+    assert parent is not None
+    assert parent.element_type == "chapter"
+    assert parent.number == "II"
+    clause = _find(parsed.root, "clause", "2_1")
+    assert clause is not None
+    assert "Федеральным законом" in node_text(clause, source)
+
+
+def _outline(node: TreeNode) -> dict[str, object]:
+    children = [
+        _outline(child)
+        for child in node.children
+        if child.element_type not in _SKIP
+    ]
+    return {
+        "element_type": node.element_type,
+        "number": node.number,
+        "title": node.title,
+        "children": children,
+    }
+
+
+def _expected_node(item: object) -> dict[str, object]:
+    assert isinstance(item, dict)
+    number = item.get("number")
+    children = item.get("children", [])
+    assert isinstance(children, list)
+    return {
+        "element_type": item["element_type"],
+        "number": None if number is None else str(number),
+        "title": item.get("title"),
+        "children": [_expected_node(child) for child in children],
+    }
+
+
+def _find(
+    node: TreeNode,
+    kind: str,
+    number: str,
+) -> TreeNode | None:
+    if node.element_type == kind and node.number == number:
+        return node
+    for child in node.children:
+        found = _find(child, kind, number)
+        if found is not None:
+            return found
+    return None
+
+
+def _parent(root: TreeNode, target: TreeNode) -> TreeNode | None:
+    for child in root.children:
+        if child is target:
+            return root
+        found = _parent(child, target)
+        if found is not None:
+            return found
+    return None

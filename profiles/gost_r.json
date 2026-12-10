@@ -1,0 +1,12 @@
+{
+  "profile_id": "GOST_R",
+  "profile_version": "1",
+  "family": "GOST_R",
+  "document_types": ["GOST_R"],
+  "supported_formats": ["md", "txt"],
+  "status": "approved",
+  "provenance": "V3-I04: GOST_R наследует GOST",
+  "parent": {"profile_id": "GOST", "profile_version": "1"},
+  "fallback": "body",
+  "rules": []
+}

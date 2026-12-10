@@ -1,0 +1,12 @@
+{
+  "profile_id": "GENERIC",
+  "profile_version": "1",
+  "family": "GENERIC",
+  "document_types": ["OTHER", "UNKNOWN"],
+  "supported_formats": ["md", "txt"],
+  "status": "approved",
+  "provenance": "V3-I04: консервативные границы",
+  "parent": {"profile_id": "BASE", "profile_version": "1"},
+  "fallback": "conservative",
+  "rules": []
+}

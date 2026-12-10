@@ -1,0 +1,112 @@
+{
+  "profile_id": "FZ",
+  "profile_version": "1",
+  "family": "FZ",
+  "document_types": ["FZ"],
+  "supported_formats": ["md", "txt"],
+  "status": "approved",
+  "provenance": "V3-I04: правила FZ из прототипа v2 и РД-25, РД-26",
+  "parent": {"profile_id": "BASE", "profile_version": "1"},
+  "fallback": "body",
+  "title_window": 8,
+  "entry_pattern": "вступили в силу|<u>",
+  "rules": [
+    {
+      "id": "html_table",
+      "pattern": "<table\\b",
+      "element_type": "unknown",
+      "rank": 4,
+      "original_type": "table",
+      "flags": ["html_table"]
+    },
+    {
+      "id": "history",
+      "pattern": "Информация об изменяющих документах",
+      "element_type": "amendment_history",
+      "rank": 1,
+      "original_type": "Информация об изменяющих документах",
+      "flags": ["history", "heading"]
+    },
+    {
+      "id": "chapter",
+      "pattern": "(?i)^ГЛАВА\\s+([IVXLCDM]+|\\d+)\\b\\.?\\s*(.*)$",
+      "element_type": "chapter",
+      "rank": 1,
+      "number_group": 1,
+      "title_group": 2,
+      "original_type": "ГЛАВА",
+      "flags": ["heading", "join_caps"]
+    },
+    {
+      "id": "article",
+      "pattern": "(?i)^СТАТЬЯ\\s+(\\d+(?:_\\d+)?)\\s*\\.?\\s*(.*)$",
+      "element_type": "article",
+      "rank": 2,
+      "number_group": 1,
+      "title_group": 2,
+      "original_type": "СТАТЬЯ",
+      "flags": ["heading", "join_caps"]
+    },
+    {
+      "id": "appendix",
+      "pattern": "(?i)^ПРИЛОЖЕНИЕ\\s+(?:N\\s*)?(\\d+|[А-ЯA-Z])\\b\\.?\\s*(.*)$",
+      "element_type": "appendix",
+      "rank": 1,
+      "number_group": 1,
+      "title_group": 2,
+      "original_type": "ПРИЛОЖЕНИЕ",
+      "flags": ["heading", "join_caps", "appendix"]
+    },
+    {
+      "id": "clause",
+      "pattern": "^(\\d{1,3}(?:_\\d+)?[а-яё]?)\\\\?\\.\\s+(.*)$",
+      "element_type": "clause",
+      "rank": 3,
+      "number_group": 1,
+      "title_group": 2
+    },
+    {
+      "id": "list_num",
+      "pattern": "^(\\d{1,3})\\)\\s+(.*)$",
+      "element_type": "list_item",
+      "rank": 4,
+      "number_group": 1
+    },
+    {
+      "id": "list_letter",
+      "pattern": "^([а-яё])\\)\\s+(.*)$",
+      "element_type": "list_item",
+      "rank": 4,
+      "number_group": 1
+    },
+    {
+      "id": "note",
+      "pattern": "^\\(.*(?:редакц|в ред|дополнительно включен|Изменение|не применяются)",
+      "element_type": "note",
+      "rank": 4,
+      "flags": ["note"]
+    },
+    {
+      "id": "applicability",
+      "pattern": "не применяются до",
+      "element_type": "note",
+      "rank": 4,
+      "flags": ["note", "applicability"]
+    },
+    {
+      "id": "adoption_line",
+      "pattern": "^(?:ДАТА ПРИНЯТИЯ|ОБОЗНАЧЕНИЕ|Подзаголовок редакции)\\b",
+      "element_type": "paragraph",
+      "rank": 1
+    },
+    {
+      "id": "inline_appendix",
+      "pattern": "Приложение\\s+(?:N\\s*)?(\\d+|[А-ЯA-Z])\\b",
+      "element_type": "appendix",
+      "rank": 1,
+      "number_group": 1,
+      "original_type": "ПРИЛОЖЕНИЕ",
+      "flags": ["inline_appendix", "heading", "join_caps", "appendix"]
+    }
+  ]
+}

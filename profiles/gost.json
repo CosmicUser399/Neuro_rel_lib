@@ -1,0 +1,47 @@
+{
+  "profile_id": "GOST",
+  "profile_version": "1",
+  "family": "GOST",
+  "document_types": ["GOST"],
+  "supported_formats": ["md", "txt"],
+  "status": "approved",
+  "provenance": "V3-I04: семейство GOST",
+  "parent": {"profile_id": "BASE", "profile_version": "1"},
+  "fallback": "body",
+  "preface_item_pattern": "^(?:РАЗРАБОТАН|УТВЕРЖДЁН|УТВЕРЖДЕН|ОПУБЛИКОВАН|ВВЕДЁН|ВВЕДЕН|ВЗАМЕН)\\b",
+  "rules": [
+    {
+      "id": "preface",
+      "pattern": "^Предисловие$",
+      "element_type": "preface",
+      "rank": 1,
+      "original_type": "Предисловие",
+      "flags": ["heading"]
+    },
+    {
+      "id": "scope",
+      "pattern": "^Область применения\\b",
+      "element_type": "scope",
+      "rank": 1,
+      "original_type": "Область применения",
+      "flags": ["heading"]
+    },
+    {
+      "id": "dotted",
+      "pattern": "^(\\d+(?:\\.\\d+)*)\\s+(.*)$",
+      "element_type": "section",
+      "rank": 2,
+      "number_group": 1,
+      "title_group": 2,
+      "flags": ["dotted", "heading"]
+    },
+    {
+      "id": "pipe_table",
+      "pattern": "^\\|",
+      "element_type": "unknown",
+      "rank": 4,
+      "original_type": "table",
+      "flags": ["pipe_table"]
+    }
+  ]
+}
