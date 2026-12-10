@@ -51,6 +51,7 @@ check_untyped_defs = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]
 addopts = ["-q"]
 markers = [
     "real_corpus: локальные MD и TXT 116-ФЗ; иначе пропуск",

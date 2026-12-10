@@ -37,6 +37,7 @@ from neuro_reliability.models.block_e import RetrievalTrace
 from neuro_reliability.models.block_e import ValidationIssue
 from neuro_reliability.models.block_e import ValidationReport
 from neuro_reliability.models.block_e import content_sha256_for
+from neuro_reliability.models.corpus import CorpusSnapshot
 from neuro_reliability.models.package import COLLECTION_MODELS
 from neuro_reliability.models.package import LoadedPackage
 from neuro_reliability.models.package import build_package
@@ -67,6 +68,7 @@ __all__ = [
     "AmendmentOperation",
     "Annotation",
     "ClassificationCode",
+    "CorpusSnapshot",
     "Document",
     "DocumentAmendment",
     "DocumentMetadata",
