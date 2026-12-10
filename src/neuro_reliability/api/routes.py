@@ -99,6 +99,12 @@ CurrentUser = Annotated[str, Depends(current_user)]
 router = APIRouter(route_class=_OmitNoneRoute)
 
 
+@router.get("/api/health", include_in_schema=False)
+def health() -> dict[str, str]:
+    """Готовность процесса. В контракт чатов не входит."""
+    return {"status": "ok"}
+
+
 @router.get(
     "/api/workspace",
     response_model=Workspace,

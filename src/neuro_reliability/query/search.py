@@ -406,16 +406,20 @@ def _related(
             yield "annotation", element, note
 
 
+def _hit_order(item: _Candidate) -> tuple[int, float, int, str]:
+    """Сначала плотные попадания по убыванию сходства."""
+    if item.score is None:
+        return (1, 0.0, item.rank, item.element_id)
+    return (0, -item.score, item.rank, item.element_id)
+
+
 def _materialize(
     unique: Sequence[_Candidate],
     outcome: SearchOutcome,
     editions: Sequence[EditionIndex],
 ) -> None:
     by_version = {item.version_id: item for item in editions}
-    ordered = sorted(
-        unique,
-        key=lambda item: (item.rank, item.element_id),
-    )
+    ordered = sorted(unique, key=_hit_order)
     origins = {
         f"{item.version_id}:{item.element_id}": f"H{index}"
         for index, item in enumerate(ordered, start=1)

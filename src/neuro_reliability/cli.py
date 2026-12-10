@@ -17,6 +17,7 @@ from neuro_reliability.access.grants import GrantRegistry
 from neuro_reliability.api.catalog import StaticCatalog
 from neuro_reliability.api.store import ChatStore
 from neuro_reliability.chat.extract import EmptyCompleter
+from neuro_reliability.evaluation.harness import run_eval
 from neuro_reliability.ingestion.pipeline import ingest
 from neuro_reliability.llm.embeddings import EmbeddingError
 from neuro_reliability.llm.embeddings import default_embedding_config_path
@@ -31,6 +32,7 @@ from neuro_reliability.retrieval.policy import transfers_for_package
 from neuro_reliability.retrieval.projection import rebuild_snapshot
 from neuro_reliability.retrieval.qdrant import open_vector_store
 from neuro_reliability.retrieval.store import VectorStoreError
+from neuro_reliability.runtime.server import create_serving_app
 from neuro_reliability.storage.snapshots import SnapshotStore
 
 logger = logging.getLogger(__name__)
@@ -47,6 +49,10 @@ def main(argv: list[str] | None = None) -> int:
         return _run_index(args)
     if args.command == "worker":
         return _run_worker(args)
+    if args.command == "eval":
+        return _run_eval(args)
+    if args.command == "serve":
+        return _run_serve(args)
     return 1
 
 
@@ -84,6 +90,21 @@ def _parser() -> argparse.ArgumentParser:
         help="YAML EmbeddingConfiguration",
     )
     rebuild.add_argument("--created-at", default="")
+    evaluate = commands.add_parser("eval")
+    evaluate.add_argument("--root", default="data/eval-corpus")
+    evaluate.add_argument(
+        "--questions",
+        default="fixtures/golden/questions.yaml",
+    )
+    evaluate.add_argument("--output", default="reports/v3-baseline.md")
+    evaluate.add_argument("--qdrant-url", default="memory")
+    evaluate.add_argument("--user", default="user-a")
+    serve = commands.add_parser("serve")
+    serve.add_argument("--root", default="data/e2e-corpus")
+    serve.add_argument("--database", default="data/e2e-chat.sqlite")
+    serve.add_argument("--host", default="127.0.0.1")
+    serve.add_argument("--port", type=int, default=8000)
+    serve.add_argument("--qdrant-url", default="memory")
     worker = commands.add_parser("worker")
     worker.add_argument("--database", required=True)
     worker.add_argument("--once", action="store_true")
@@ -161,6 +182,36 @@ def _rebuild(args: argparse.Namespace) -> int:
         outcome.coverage.note(),
     )
     return 2
+
+
+def _run_eval(args: argparse.Namespace) -> int:
+    summary = run_eval(
+        root=Path(args.root),
+        questions_path=Path(args.questions),
+        output=Path(args.output),
+        qdrant_url=args.qdrant_url,
+        user_id=args.user,
+    )
+    failures = summary.hard_failures()
+    if failures:
+        logger.warning("инварианты: %s", "; ".join(failures))
+        return 2
+    logger.info("отчёт %s", args.output)
+    return 0
+
+
+def _run_serve(args: argparse.Namespace) -> int:
+    import uvicorn
+
+    Path(args.root).mkdir(parents=True, exist_ok=True)
+    Path(args.database).parent.mkdir(parents=True, exist_ok=True)
+    app = create_serving_app(
+        Path(args.root),
+        args.database,
+        qdrant_url=args.qdrant_url,
+    )
+    uvicorn.run(app, host=args.host, port=args.port, log_level="info")
+    return 0
 
 
 def _run_worker(args: argparse.Namespace) -> int:

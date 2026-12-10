@@ -27,6 +27,7 @@ export function Shell() {
     const [deleteTarget, setDeleteTarget] = useState<DeleteTarget | null>(
         null,
     );
+    const [deleteBusy, setDeleteBusy] = useState(false);
     const [outline, setOutline] = useState<HTMLElement | null>(null);
     const [source, setSource] = useState<{
         id: string;
@@ -177,18 +178,26 @@ export function Shell() {
                 <DeleteDialog
                     title={deleteTarget.chat.title}
                     failed={deleteTarget.failed}
-                    busy={session.blocking}
+                    busy={deleteBusy}
                     returnTo={deleteTarget.returnTo}
-                    onCancel={() => setDeleteTarget(null)}
+                    onCancel={() => {
+                        setDeleteBusy(false);
+                        setDeleteTarget(null);
+                    }}
                     onConfirm={() => {
                         const target = deleteTarget;
+                        setDeleteBusy(true);
                         void session
                             .deleteChat(
                                 target.chat.chat_id,
                                 target.operationId,
                             )
-                            .then(() => setDeleteTarget(null))
+                            .then(() => {
+                                setDeleteBusy(false);
+                                setDeleteTarget(null);
+                            })
                             .catch(() => {
+                                setDeleteBusy(false);
                                 setDeleteTarget({
                                     ...target,
                                     failed: true,

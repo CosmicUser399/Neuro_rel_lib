@@ -49,6 +49,7 @@ export function CenterPane({
     const logRef = useRef<HTMLDivElement>(null);
     const inputRef = useRef<HTMLTextAreaElement>(null);
     const ignoreScroll = useRef(false);
+    const parkedScroll = useRef(0);
     const restored = useRef<string | null>(null);
     const [atBottom, setAtBottom] = useState(true);
     const [seenId, setSeenId] = useState<string | null>(null);
@@ -105,6 +106,17 @@ export function CenterPane({
     }, [session.mainFocusToken]);
 
     useEffect(() => {
+        if (hidden) {
+            return;
+        }
+        const node = logRef.current;
+        if (!node) {
+            return;
+        }
+        node.scrollTop = parkedScroll.current;
+    }, [hidden]);
+
+    useEffect(() => {
         restored.current = null;
     }, [session.chatId]);
 
@@ -144,9 +156,10 @@ export function CenterPane({
 
     function onScroll(): void {
         const node = logRef.current;
-        if (!node || ignoreScroll.current) {
+        if (!node || ignoreScroll.current || hidden) {
             return;
         }
+        parkedScroll.current = node.scrollTop;
         const away = awayFromBottom(
             node.scrollTop,
             node.clientHeight,

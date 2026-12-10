@@ -193,6 +193,18 @@ def test_side_boundary_and_immutable_summary() -> None:
     assert current.message.text == saved
     assert "CIT2" not in summary.summary.citation_ids
     assert "Поздний вопрос" not in saved
+    third = _ask(store, chat_id, "op-3", "Ещё один вопрос")
+    store.record_answer(
+        chat_id,
+        third.answer.message_id,
+        _payload("A3"),
+    )
+    again = store.post_summary(
+        _USER,
+        chat_id,
+        SummaryRequest(client_operation_id="op-sum-2"),
+    )
+    assert again.summary.citation_ids == ["CIT1", "CIT2"]
     side = store.post_side_message(
         _USER,
         chat_id,

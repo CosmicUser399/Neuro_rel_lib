@@ -14,6 +14,7 @@ from datetime import UTC
 from datetime import datetime
 
 from neuro_reliability.llm.embeddings import EmbeddingProvider
+from neuro_reliability.llm.lexical import content_overlap
 from neuro_reliability.llm.responses import ResponsesError
 from neuro_reliability.llm.responses import TextCompleter
 from neuro_reliability.models.block_a import ExtractionRun
@@ -186,6 +187,11 @@ class QueryService:
         )
         events.extend(found.events)
         evidence, citations, invalid = self._prove(found, scope)
+        evidence, citations = _on_topic(
+            condensed.condensed_question,
+            evidence,
+            citations,
+        )
         self._log_evidence(evidence)
         outside = _outside(request.question, visible, kept)
         expired = self._expired(started_mono)
@@ -354,6 +360,25 @@ class QueryService:
                 "покрытие уменьшено: документ %s не отправлен провайдеру",
                 document_id,
             )
+
+
+def _on_topic(
+    question: str,
+    evidence: list[Evidence],
+    citations: list[Citation],
+) -> tuple[list[Evidence], list[Citation]]:
+    """Убрать ближайшие чанки без общих слов вопроса.
+
+    Локальная сборка иначе цитирует любой соседний пункт.
+    """
+    kept = [
+        item
+        for item in evidence
+        if content_overlap(question, item.quote)
+    ]
+    ids = {item.evidence_id for item in kept}
+    shown = [item for item in citations if item.evidence_id in ids]
+    return kept, shown
 
 
 def _facts(

@@ -22,7 +22,8 @@ async function boot(): Promise<void> {
         const mocks = await import("./mocks/browser");
         await mocks.startMocks();
     }
-    const userId = import.meta.env.VITE_USER_ID || "user-a";
+    const userId =
+        params.get("user") || import.meta.env.VITE_USER_ID || "user-a";
     const client = createHttpClient(userId);
     const root = document.getElementById("root");
     if (!root) {

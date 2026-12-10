@@ -213,6 +213,8 @@ h2, h3, h4 { margin: 0; font-size: 16px; }
 .log {
     position: relative;
     flex: 1;
+    min-width: 0;
+    max-width: 100%;
     min-height: 0;
     overflow: auto;
     display: flex;
@@ -221,6 +223,8 @@ h2, h3, h4 { margin: 0; font-size: 16px; }
 }
 
 .message {
+    min-width: 0;
+    max-width: 100%;
     scroll-margin-top: 8px;
     padding-bottom: 8px;
     border-bottom: 1px solid var(--line);
@@ -267,6 +271,14 @@ h2, h3, h4 { margin: 0; font-size: 16px; }
     display: flex;
     flex-direction: column;
     gap: 4px;
+    min-width: 0;
+    max-width: 100%;
+}
+
+.cites button {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    text-align: left;
 }
 
 .columns {

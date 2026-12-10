@@ -329,6 +329,9 @@ export function SessionProvider({
             void clientRef.current
                 .postMessage(chat.chat_id, body)
                 .then((accepted) => {
+                    if (deletedRef.current.has(chat.chat_id)) {
+                        return;
+                    }
                     if (clearDraft) {
                         mainDraft.clear();
                         mainOpRef.current = null;
@@ -429,12 +432,12 @@ export function SessionProvider({
 
     const deleteChat = useCallback(
         async (targetId: string, operationId: string) => {
+            deletedRef.current.add(targetId);
             setActivity("Сохраняется");
             try {
                 await clientRef.current.deleteChat(targetId, {
                     client_operation_id: operationId,
                 });
-                deletedRef.current.add(targetId);
                 for (const [key, controller] of polls.current) {
                     if (key.startsWith(`${targetId}:`)) {
                         controller.abort();
@@ -453,6 +456,9 @@ export function SessionProvider({
                         prev ? { ...prev, chats: rest } : prev,
                     );
                 }
+            } catch (error) {
+                deletedRef.current.delete(targetId);
+                throw error;
             } finally {
                 setActivity((value) =>
                     value === "Сохраняется" ? null : value,
@@ -640,7 +646,7 @@ export function SessionProvider({
     const value: SessionValue = {
         phase,
         errorMessage,
-        notice: synced ? notice : null,
+        notice: phase === "ready" ? notice : null,
         workspace: data,
         answers,
         activity,

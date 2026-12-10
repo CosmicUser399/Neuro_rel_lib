@@ -39,8 +39,10 @@ from neuro_reliability.chat.contracts import OperationRecord
 from neuro_reliability.chat.contracts import OperationStatus
 from neuro_reliability.chat.contracts import Selection
 from neuro_reliability.chat.contracts import Summary
+from neuro_reliability.chat.extract import EmptyCompleter
 from neuro_reliability.chat.extract import extract_card
 from neuro_reliability.chat.extract import project_card
+from neuro_reliability.chat.repository import ChatClosed
 from neuro_reliability.chat.repository import ChatDatabase
 from neuro_reliability.chat.settings import load_chat_settings
 from neuro_reliability.chat.side import render_summary
@@ -50,6 +52,7 @@ from neuro_reliability.chat.source import source_view
 from neuro_reliability.chat.state import BackgroundJob
 from neuro_reliability.chat.state import ChatState as _ChatState
 from neuro_reliability.chat.state import SavedResult as _Saved
+from neuro_reliability.llm.embeddings import EmbeddingError
 from neuro_reliability.llm.responses import TextCompleter
 from neuro_reliability.models import new_id
 from neuro_reliability.query.assemble import assemble_query_request
@@ -57,11 +60,23 @@ from neuro_reliability.query.contracts import AnswerPayload
 from neuro_reliability.query.contracts import EmptyAdmission
 from neuro_reliability.query.contracts import QueryRequest
 from neuro_reliability.query.contracts import ensure_answer_in_scope
+from neuro_reliability.query.fallback import failed_answer
+from neuro_reliability.retrieval.store import VectorStoreError
 
 logger = logging.getLogger(__name__)
 _NEW_TITLE = "Новый чат"
 _ABSENT = object()
 _READY = frozenset({"complete", "partial", "abstained"})
+AnswerRunner = Callable[[QueryRequest], AnswerPayload]
+_QUERY_ERRORS = (
+    EmbeddingError,
+    EmptyAdmission,
+    OSError,
+    RuntimeError,
+    TypeError,
+    ValueError,
+    VectorStoreError,
+)
 
 
 def utc_now() -> str:
@@ -113,6 +128,7 @@ class ChatStore:
         fragment_of: FragmentOf | None = None,
         max_card_norms: int | None = None,
         max_job_attempts: int | None = None,
+        answer_runner: AnswerRunner | None = None,
     ) -> None:
         settings = load_chat_settings()
         resolved_pairs = (
@@ -140,6 +156,7 @@ class ChatStore:
         self._max_card_norms = norms
         self._max_job_attempts = attempts
         self._fragment_of = fragment_of
+        self._answer_runner = answer_runner
         self._db = ChatDatabase(database)
         self._chats, self._created = self._db.load_all()
 
@@ -167,8 +184,12 @@ class ChatStore:
         return steps
 
     def _persist(self, state: _ChatState) -> None:
+        try:
+            self._db.save(state)
+        except ChatClosed:
+            self._reload_all()
+            raise
         self._chats[state.chat.chat_id] = state
-        self._db.save(state)
 
     def _reload_all(self) -> None:
         self._chats, self._created = self._db.load_all()
@@ -463,7 +484,34 @@ class ChatStore:
             accepted,
         )
         self._persist(state)
+        self._finish_query(chat_id, answer_id)
         return accepted
+
+    def _finish_query(self, chat_id: str, answer_id: str) -> None:
+        """Довести pending до ответа V3-Q08, если раннер задан."""
+        runner = self._answer_runner
+        if runner is None:
+            return
+        state = self._chats.get(chat_id)
+        if state is None:
+            return
+        request = state.requests.get(answer_id)
+        if request is None:
+            return
+        try:
+            payload = runner(request)
+        except _QUERY_ERRORS as exc:
+            logger.warning("сервис запросов: %s", type(exc).__name__)
+            payload = failed_answer(request)
+        try:
+            self.record_answer(chat_id, answer_id, payload)
+        except (ApiError, ValueError):
+            logger.warning("ответ не записан")
+            return
+        try:
+            self.process_jobs(EmptyCompleter())
+        except ChatClosed:
+            logger.info("чат удалён до записи карточки")
 
     def get_message(
         self,
@@ -1113,6 +1161,7 @@ def _index_of(state: _ChatState, message_id: str) -> int:
 
 def _citations_until(state: _ChatState, boundary_at: int) -> list[str]:
     found: list[str] = []
+    seen: set[str] = set()
     for index, item in enumerate(state.messages):
         if index > boundary_at or item.kind != "answer":
             continue
@@ -1121,9 +1170,11 @@ def _citations_until(state: _ChatState, boundary_at: int) -> list[str]:
         payload = state.answers.get(item.message_id)
         if payload is None:
             continue
-        found.extend(
-            citation.citation_id for citation in payload.citations
-        )
+        for citation in payload.citations:
+            if citation.citation_id in seen:
+                continue
+            seen.add(citation.citation_id)
+            found.append(citation.citation_id)
     return found
 
 
