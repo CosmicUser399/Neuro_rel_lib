@@ -25,6 +25,9 @@ sources/*.md
 # Локальный каталог Qdrant, если его примонтируют с хоста.
 qdrant_storage/
 
+# Веб-клиент.
+node_modules/
+
 # Python и инструменты.
 .venv/
 __pycache__/
