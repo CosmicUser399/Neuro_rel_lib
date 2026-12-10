@@ -1,19 +1,20 @@
-"""Память чатов до хранилища V3-C01.
+"""Операции чатов поверх SQLite.
 
 Сообщения не меняются на месте: в список пишется копия.
 Повтор client_operation_id возвращает прежний результат.
+Удалённый чат не принимает ответ в той же транзакции.
 """
 
 from __future__ import annotations
 
 import logging
 from collections.abc import Callable
-from dataclasses import dataclass
-from dataclasses import field
 from datetime import UTC
 from datetime import datetime
 from typing import Any
 from typing import cast
+
+from pydantic import ValidationError
 
 from neuro_reliability.api.catalog import Catalog
 from neuro_reliability.api.catalog import CatalogEntry
@@ -38,6 +39,18 @@ from neuro_reliability.chat.contracts import OperationRecord
 from neuro_reliability.chat.contracts import OperationStatus
 from neuro_reliability.chat.contracts import Selection
 from neuro_reliability.chat.contracts import Summary
+from neuro_reliability.chat.extract import extract_card
+from neuro_reliability.chat.extract import project_card
+from neuro_reliability.chat.repository import ChatDatabase
+from neuro_reliability.chat.settings import load_chat_settings
+from neuro_reliability.chat.side import render_summary
+from neuro_reliability.chat.side import side_answer_text
+from neuro_reliability.chat.source import FragmentOf
+from neuro_reliability.chat.source import source_view
+from neuro_reliability.chat.state import BackgroundJob
+from neuro_reliability.chat.state import ChatState as _ChatState
+from neuro_reliability.chat.state import SavedResult as _Saved
+from neuro_reliability.llm.responses import TextCompleter
 from neuro_reliability.models import new_id
 from neuro_reliability.query.assemble import assemble_query_request
 from neuro_reliability.query.contracts import AnswerPayload
@@ -55,26 +68,6 @@ def utc_now() -> str:
     """Текущий момент UTC с суффиксом Z."""
     moment = datetime.now(UTC)
     return moment.strftime("%Y-%m-%dT%H:%M:%SZ")
-
-
-@dataclass(frozen=True)
-class _Saved:
-    name: str
-    value: object
-
-
-@dataclass
-class _ChatState:
-    chat: Chat
-    selection: Selection
-    messages: list[Message] = field(default_factory=list)
-    summaries: list[Summary] = field(default_factory=list)
-    cards: list[ContextCard] = field(default_factory=list)
-    answers: dict[str, AnswerPayload] = field(default_factory=dict)
-    requests: dict[str, QueryRequest] = field(default_factory=dict)
-    operations: dict[str, _Saved] = field(default_factory=dict)
-    records: list[OperationRecord] = field(default_factory=list)
-    anchor: str | None = None
 
 
 def _not_found() -> ApiError:
@@ -115,15 +108,199 @@ class ChatStore:
         catalog: Catalog,
         *,
         clock: Callable[[], str] | None = None,
-        max_pairs: int = 2,
+        max_pairs: int | None = None,
+        database: str | None = None,
+        fragment_of: FragmentOf | None = None,
+        max_card_norms: int | None = None,
+        max_job_attempts: int | None = None,
     ) -> None:
-        if max_pairs not in (1, 2):
+        settings = load_chat_settings()
+        resolved_pairs = (
+            settings.recent_pairs if max_pairs is None else max_pairs
+        )
+        if resolved_pairs not in (1, 2):
             raise ValueError("в запрос входят одна или две пары")
+        norms = (
+            settings.max_card_norms
+            if max_card_norms is None
+            else max_card_norms
+        )
+        attempts = (
+            settings.max_job_attempts
+            if max_job_attempts is None
+            else max_job_attempts
+        )
+        if norms < 1 or attempts < 1:
+            raise ValueError(
+                "пределы карточки и попыток начинаются с 1"
+            )
         self._catalog = catalog
         self._clock = utc_now if clock is None else clock
-        self._max_pairs = max_pairs
-        self._chats: dict[str, _ChatState] = {}
-        self._created: dict[tuple[str, str], _Saved] = {}
+        self._max_pairs = resolved_pairs
+        self._max_card_norms = norms
+        self._max_job_attempts = attempts
+        self._fragment_of = fragment_of
+        self._db = ChatDatabase(database)
+        self._chats, self._created = self._db.load_all()
+
+    def close(self) -> None:
+        """Закрыть соединения файла SQLite."""
+        self._db.engine.dispose()
+
+    def process_jobs(self, completer: TextCompleter | None) -> int:
+        """Выполнить задачи карточки из таблицы background_jobs.
+
+        Повтор той же пары вторую ревизию не пишет. Сбой
+        или таймаут оставляют прежнюю ревизию и повторяют
+        задачу ограниченное число раз.
+        """
+        self._reload_all()
+        steps = 0
+        limit = max(len(self._chats), 1) * self._max_job_attempts * 4
+        while steps < limit:
+            found = self._next_job()
+            if found is None:
+                break
+            state, job = found
+            self._run_job(state, job, completer)
+            steps += 1
+        return steps
+
+    def _persist(self, state: _ChatState) -> None:
+        self._chats[state.chat.chat_id] = state
+        self._db.save(state)
+
+    def _reload_all(self) -> None:
+        self._chats, self._created = self._db.load_all()
+
+    def _next_job(
+        self,
+    ) -> tuple[_ChatState, BackgroundJob] | None:
+        pending: list[tuple[str, str, _ChatState, BackgroundJob]] = []
+        for state in self._chats.values():
+            if state.chat.deleted_at is not None:
+                continue
+            for job in state.jobs:
+                if job.status not in {"pending", "running"}:
+                    continue
+                pending.append(
+                    (job.created_at, job.job_id, state, job)
+                )
+        if not pending:
+            return None
+        pending.sort(key=lambda item: (item[0], item[1]))
+        return pending[0][2], pending[0][3]
+
+    def _run_job(
+        self,
+        state: _ChatState,
+        job: BackgroundJob,
+        completer: TextCompleter | None,
+    ) -> None:
+        if state.chat.deleted_at is not None:
+            job.status = "cancelled"
+            self._persist(state)
+            return
+        if self._job_done(state, job):
+            job.status = "complete"
+            job.error = None
+            self._persist(state)
+            return
+        job.attempts += 1
+        job.status = "running"
+        self._persist(state)
+        try:
+            self._apply_job(state, job, completer)
+        except (
+            OSError,
+            RuntimeError,
+            TimeoutError,
+            ValidationError,
+            ValueError,
+        ) as exc:
+            job.error = type(exc).__name__
+            if job.attempts >= self._max_job_attempts:
+                job.status = "failed"
+            else:
+                job.status = "pending"
+            logger.info(
+                "задача %s не выполнена: %s",
+                job.job_id,
+                type(exc).__name__,
+            )
+            self._persist(state)
+            return
+        job.status = "complete"
+        job.error = None
+        self._persist(state)
+
+    def _job_done(self, state: _ChatState, job: BackgroundJob) -> bool:
+        if job.job_type != "context_card":
+            return False
+        answer_id = job.payload.get("answer_message_id", "")
+        return any(
+            card.boundary_message_id == answer_id
+            for card in state.cards
+        )
+
+    def _apply_job(
+        self,
+        state: _ChatState,
+        job: BackgroundJob,
+        completer: TextCompleter | None,
+    ) -> None:
+        if job.job_type != "context_card":
+            raise ValueError("неизвестный тип задачи")
+        answer_id = job.payload.get("answer_message_id", "")
+        if answer_id == "":
+            raise ValueError("у задачи нет ответа")
+        if any(
+            card.boundary_message_id == answer_id
+            for card in state.cards
+        ):
+            return
+        answer = _find_message(state, answer_id)
+        payload = state.answers.get(answer_id)
+        if answer is None or answer.reply_to is None or payload is None:
+            raise ValueError("пара ответа не найдена")
+        if payload.status not in {"complete", "partial", "abstained"}:
+            raise ValueError("ответ не подтверждён")
+        question = _find_message(state, answer.reply_to)
+        if question is None:
+            raise ValueError("вопрос пары не найден")
+        previous = None
+        if state.cards:
+            previous = max(state.cards, key=lambda item: item.revision)
+        card = extract_card(
+            previous=previous,
+            chat_id=state.chat.chat_id,
+            question=question,
+            answer=answer,
+            payload=payload,
+            created_at=self._clock(),
+            completer=completer,
+            norm_limit=self._max_card_norms,
+        )
+        if any(item.revision == card.revision for item in state.cards):
+            raise ValueError("повторная запись revision")
+        state.cards.append(card)
+
+    def _enqueue_card(self, state: _ChatState, message_id: str) -> None:
+        key = f"context-card:{message_id}"
+        if any(job.idempotency_key == key for job in state.jobs):
+            return
+        state.jobs.append(
+            BackgroundJob(
+                job_id=new_id(),
+                job_type="context_card",
+                idempotency_key=key,
+                status="pending",
+                attempts=0,
+                error=None,
+                payload={"answer_message_id": message_id},
+                created_at=self._clock(),
+            )
+        )
 
     def create_chat(
         self,
@@ -151,11 +328,10 @@ class ChatStore:
             mode="all_available",
             updated_at=now,
         )
-        self._chats[chat_id] = _ChatState(
-            chat=chat,
-            selection=selection,
-        )
+        state = _ChatState(chat=chat, selection=selection)
+        self._chats[chat_id] = state
         self._created[key] = _Saved("create", chat)
+        self._db.save_create(user_id, client_operation_id, state)
         return chat
 
     def update_selection(
@@ -208,6 +384,7 @@ class ChatStore:
             "selection",
             selection,
         )
+        self._persist(state)
         return selection
 
     def post_message(
@@ -285,6 +462,7 @@ class ChatStore:
             "main_query",
             accepted,
         )
+        self._persist(state)
         return accepted
 
     def get_message(
@@ -353,11 +531,34 @@ class ChatStore:
             boundary_message_id=body.seen_boundary_message_id,
             message_refs=[body.seen_boundary_message_id],
         )
+        history = _main_until(
+            state,
+            body.seen_boundary_message_id,
+        )
+        answer_text, suggest = side_answer_text(
+            question=body.text,
+            history=history,
+        )
+        answer = Message(
+            message_id=new_id(),
+            chat_id=chat_id,
+            thread="side",
+            role="assistant",
+            kind="side_answer",
+            text=answer_text,
+            status="complete",
+            client_operation_id=body.client_operation_id,
+            created_at=now,
+            reply_to=message.message_id,
+            boundary_message_id=body.seen_boundary_message_id,
+        )
         accepted = SideAccepted(
             message=message,
-            suggest_main_search=False,
+            suggest_main_search=suggest,
+            answer=answer,
         )
         state.messages.append(message)
+        state.messages.append(answer)
         state.chat = state.chat.model_copy(
             update={"updated_at": now}
         )
@@ -374,6 +575,7 @@ class ChatStore:
             "side_query",
             accepted,
         )
+        self._persist(state)
         return accepted
 
     def post_summary(
@@ -401,13 +603,7 @@ class ChatStore:
             )
         boundary = confirmed[-1]
         boundary_at = _index_of(state, boundary.message_id)
-        questions = [
-            item.text
-            for index, item in enumerate(state.messages)
-            if index <= boundary_at
-            and item.kind == "question"
-            and item.status == "confirmed"
-        ]
+        questions = _questions_until(state, boundary_at)
         if not questions:
             raise ApiError(
                 409,
@@ -415,7 +611,10 @@ class ChatStore:
                 "В основном чате ещё нет подтверждённых сообщений",
                 retryable=False,
             )
-        text = "\n".join(f"Вопрос: {item}" for item in questions)
+        text = render_summary(
+            questions,
+            _ready_answers(state, boundary_at),
+        )
         citation_ids = _citations_until(state, boundary_at)
         now = self._clock()
         message = Message(
@@ -459,6 +658,7 @@ class ChatStore:
             "summary",
             accepted,
         )
+        self._persist(state)
         return accepted
 
     def delete_chat(
@@ -498,6 +698,9 @@ class ChatStore:
         )
         state.cards.clear()
         state.anchor = None
+        for job in state.jobs:
+            if job.status in {"pending", "running"}:
+                job.status = "cancelled"
         state.records.append(
             OperationRecord(
                 client_operation_id=client_operation_id,
@@ -508,6 +711,7 @@ class ChatStore:
             )
         )
         state.operations[client_operation_id] = _Saved("delete", None)
+        self._persist(state)
 
     def get_citation(
         self,
@@ -560,6 +764,7 @@ class ChatStore:
                 retryable=False,
             )
         state.anchor = body.anchor_message_id
+        self._persist(state)
         return ViewState(
             chat_id=chat_id,
             anchor_message_id=body.anchor_message_id,
@@ -648,6 +853,12 @@ class ChatStore:
             message.client_operation_id,
             operation_status,
         )
+        if payload.status in {"complete", "partial", "abstained"}:
+            self._enqueue_card(state, message_id)
+        if not self._db.save_answer(state):
+            self._reload_all()
+            logger.info("ответ отброшен: чат недоступен")
+            raise _not_found()
 
     def save_context_card(self, card: ContextCard) -> None:
         """Добавить ревизию. Повтор того же номера отклоняется."""
@@ -657,6 +868,7 @@ class ChatStore:
         if any(item.revision == card.revision for item in state.cards):
             raise ValueError("повторная запись revision")
         state.cards.append(card)
+        self._persist(state)
 
     def query_request(
         self,
@@ -703,6 +915,8 @@ class ChatStore:
             if state.cards
             else None
         )
+        if card is not None:
+            card = project_card(card, allowed)
         try:
             return assemble_query_request(
                 request_id=new_id(),
@@ -758,14 +972,17 @@ class ChatStore:
                 "Источник не найден",
                 retryable=False,
             )
-        data: dict[str, Any] = {
-            "citation": citation,
-            "snapshot_id": evidence.snapshot_id,
-            "show_fragment": entry.show_fragment,
-        }
-        if entry.show_fragment:
-            data["quote"] = evidence.quote
-        return SourceView.model_validate(data)
+        parent: str | None = None
+        page: int | None = None
+        if self._fragment_of is not None:
+            parent, page = self._fragment_of(evidence)
+        return source_view(
+            citation=citation,
+            evidence=evidence,
+            show_fragment=entry.show_fragment,
+            parent_context=parent,
+            pdf_page_number=page,
+        )
 
     def _entry(
         self,
@@ -851,6 +1068,42 @@ def _confirmed(state: _ChatState) -> list[Message]:
     return [item for item in state.messages if _confirmed_main(item)]
 
 
+def _main_until(state: _ChatState, boundary_id: str) -> list[Message]:
+    boundary_at = _index_of(state, boundary_id)
+    return [
+        item
+        for index, item in enumerate(state.messages)
+        if index <= boundary_at and _confirmed_main(item)
+    ]
+
+
+def _questions_until(
+    state: _ChatState,
+    boundary_at: int,
+) -> list[Message]:
+    return [
+        item
+        for index, item in enumerate(state.messages)
+        if index <= boundary_at
+        and item.kind == "question"
+        and item.status == "confirmed"
+    ]
+
+
+def _ready_answers(
+    state: _ChatState,
+    boundary_at: int,
+) -> list[tuple[Message, AnswerPayload | None]]:
+    found: list[tuple[Message, AnswerPayload | None]] = []
+    for index, item in enumerate(state.messages):
+        if index > boundary_at or item.kind != "answer":
+            continue
+        if item.status not in _READY:
+            continue
+        found.append((item, state.answers.get(item.message_id)))
+    return found
+
+
 def _index_of(state: _ChatState, message_id: str) -> int:
     for index, item in enumerate(state.messages):
         if item.message_id == message_id:
@@ -862,6 +1115,8 @@ def _citations_until(state: _ChatState, boundary_at: int) -> list[str]:
     found: list[str] = []
     for index, item in enumerate(state.messages):
         if index > boundary_at or item.kind != "answer":
+            continue
+        if item.status not in _READY:
             continue
         payload = state.answers.get(item.message_id)
         if payload is None:

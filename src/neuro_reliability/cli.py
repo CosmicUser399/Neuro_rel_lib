@@ -1,20 +1,29 @@
-"""Команды конвейера корпуса и поискового индекса."""
+"""Команды конвейера корпуса, индекса и воркера чатов."""
 
 from __future__ import annotations
 
 import argparse
 import logging
 import os
+import time
 from datetime import UTC
 from datetime import datetime
 from pathlib import Path
 
+from alembic.util.exc import CommandError
+from sqlalchemy.exc import SQLAlchemyError
+
 from neuro_reliability.access.grants import GrantRegistry
+from neuro_reliability.api.catalog import StaticCatalog
+from neuro_reliability.api.store import ChatStore
+from neuro_reliability.chat.extract import EmptyCompleter
 from neuro_reliability.ingestion.pipeline import ingest
 from neuro_reliability.llm.embeddings import EmbeddingError
 from neuro_reliability.llm.embeddings import default_embedding_config_path
 from neuro_reliability.llm.embeddings import embedder_from_env
 from neuro_reliability.llm.embeddings import load_embedding_configuration
+from neuro_reliability.llm.responses import OpenAIResponses
+from neuro_reliability.llm.responses import TextCompleter
 from neuro_reliability.logging_config import configure_logging
 from neuro_reliability.retrieval.constants import CORPUS_ALIAS
 from neuro_reliability.retrieval.manifests import ManifestStore
@@ -36,6 +45,8 @@ def main(argv: list[str] | None = None) -> int:
         return _run_ingest(args)
     if args.command == "index":
         return _run_index(args)
+    if args.command == "worker":
+        return _run_worker(args)
     return 1
 
 
@@ -73,6 +84,14 @@ def _parser() -> argparse.ArgumentParser:
         help="YAML EmbeddingConfiguration",
     )
     rebuild.add_argument("--created-at", default="")
+    worker = commands.add_parser("worker")
+    worker.add_argument("--database", required=True)
+    worker.add_argument("--once", action="store_true")
+    worker.add_argument(
+        "--completer",
+        choices=("empty", "openai"),
+        default="empty",
+    )
     return parser
 
 
@@ -142,6 +161,44 @@ def _rebuild(args: argparse.Namespace) -> int:
         outcome.coverage.note(),
     )
     return 2
+
+
+def _run_worker(args: argparse.Namespace) -> int:
+    store: ChatStore | None = None
+    try:
+        completer = _worker_completer(args.completer)
+        store = ChatStore(
+            StaticCatalog("CS-dev"),
+            database=args.database,
+        )
+        if args.once:
+            store.process_jobs(completer)
+            return 0
+        while True:
+            store.process_jobs(completer)
+            time.sleep(1.0)
+    except (
+        CommandError,
+        OSError,
+        RuntimeError,
+        SQLAlchemyError,
+        ValueError,
+    ) as exc:
+        logger.warning("воркер: %s", type(exc).__name__)
+        return 2
+    finally:
+        if store is not None:
+            store.close()
+
+
+def _worker_completer(kind: str) -> TextCompleter:
+    if kind == "empty":
+        return EmptyCompleter()
+    api_key = os.environ.get("OPENAI_API_KEY", "")
+    if api_key == "":
+        raise RuntimeError("OPENAI_API_KEY не задан")
+    model = os.environ.get("OPENAI_MODEL", "gpt-6-luna")
+    return OpenAIResponses(api_key=api_key, model=model)
 
 
 def _qdrant_url() -> str:
