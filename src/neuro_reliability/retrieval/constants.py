@@ -1,0 +1,10 @@
+"""Закреплённые имена чанкинга и проекции v3."""
+
+CHUNKING_STRATEGY = "parent-child"
+CHUNKING_VERSION = "1.0.0"
+TOKENIZER_REVISION = "unicode-word-v1"
+DENSE_VECTOR_NAME = "dense"
+SPARSE_VECTOR_NAME = "bm25"
+CATALOG_NOT_INDEXED = "не проиндексирован"
+CATALOG_INDEXED = "проиндексирован"
+CORPUS_ALIAS = "corpus"
